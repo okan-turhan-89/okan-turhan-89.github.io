@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gewässerüberwachung in einer Geodatenbank, Okan Turhan</title>
+<title>KIT M.Sc. Masterarbeit, Okan Turhan</title>
 <meta name="description" content="Masterarbeit am KIT: Einzugsgebiete, Höhenmodelle und Zeitreihen in einer PostgreSQL-Datenbank mit PostGIS und TimescaleDB.">
 <link rel="alternate" hreflang="en" href="../water-monitoring.html">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -29,9 +29,9 @@
 
 <main class="wrap" id="main">
 <div class="page-head">
-  <h1>Gewässerüberwachung in einer Geodatenbank</h1>
-  <p class="role">Einzugsgebiete, Höhenmodelle und Messreihen liegen meist in getrennten Systemen. Ich habe eine Datenbank aufgebaut, die alles enthält und Fragen der Gewässerüberwachung mit einfachem SQL beantwortet.</p>
-  <p class="where">Masterarbeit, Karlsruher Institut für Technologie (KIT), Geodätisches Institut, September 2026, Note 1,0</p>
+  <img class="logo" src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie"><h1>KIT M.Sc. Masterarbeit</h1>
+  <p class="role">Unterstützung der Gewässerüberwachung mit aus Höhenmodellen abgeleiteten Einzugsgebieten: INSPIRE-konformer Prototyp mit PostGIS und TimescaleDB</p>
+  <p class="where">Karlsruher Institut für Technologie (KIT), Geodätisches Institut, September 2026, Note 1,0</p>
 </div>
 
 <div class="article">
@@ -47,14 +47,13 @@
         <ol class="steps"></ol>
         <div class="tour-foot">
           <output></output>
-          <div class="controls"><button type="button" data-play>Abspielen</button></div>
         </div>
         <figcaption>Karten: Okan Turhan, ArcGIS Pro, 2026. Satellitenbilder: Earthstar Geographics; Microsoft, Vantor. Die Messkurven sind schematisch.</figcaption>
       </figure>
 
   <h2>Das Problem</h2>
   <p>Die EU-Wasserrahmenrichtlinie stellt den Behörden alle sechs Jahre dieselben Fragen zu jedem Einzugsgebiet. In der Praxis entsteht das Einzugsgebiet im Desktop-GIS, die Messwerte liegen in einem eigenen Zeitreihen-Speicher, und ein Skript muss Werte zwischen beiden bewegen. Dieses Skript muss gepflegt werden, und genau dort laufen Stations-IDs unbemerkt auseinander.</p>
-  <p>Ich wollte wissen, ob der gesamte Ablauf, von den Rohdaten bis zu validierten Metadaten, in einer einzigen Open-Source-Datenbank laufen kann. Testgebiet ist die Nagold, ein Fluss im Nordschwarzwald mit einem Einzugsgebiet von 1.143,57&nbsp;km².</p>
+  <p>Ich wollte wissen, ob der gesamte Ablauf, von den Rohdaten bis zu validierten Metadaten, in einer einzigen Open-Source-Datenbank laufen kann. Die Bausteine sind bekannt. Ein offenes System, das alle verbindet, fehlte. Deshalb habe ich einen Prototyp gebaut und mit echten Daten gefüllt. Testgebiet ist die Nagold, ein Fluss im Nordschwarzwald mit einem Einzugsgebiet von 1.143,57&nbsp;km².</p>
 
   <figure class="mid">
     <img src="../assets/nagold-stations.jpg" width="1342" height="1250" loading="lazy" alt="Satellitenkarte des Nagold-Einzugsgebiets mit 20 km Puffer und den Messstellen">

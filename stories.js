@@ -17,12 +17,20 @@
 
   /* ---------- Player ---------- */
 
+  // Pause button in the lower right corner of a picture. Shown on hover, focus or touch, and while paused
+  window.playButton = function (stage, toggle) {
+    stage.textContent = ""; var b = document.createElement("button"), timer = 0; b.type = "button"; b.className = "play"; b.hidden = calm; stage.appendChild(b);
+    b.addEventListener("click", function (ev) { ev.stopPropagation(); toggle(); });
+    stage.addEventListener("pointerdown", function (ev) { if (ev.pointerType === "mouse") return; stage.classList.add("touched"); clearTimeout(timer); timer = setTimeout(function () { stage.classList.remove("touched"); }, 2600); });
+    b.state = function (on) { b.setAttribute("aria-label", on ? L("Pause", "Pause") : L("Play", "Abspielen")); b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.400 5H17v14h-3.600z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.800v14.400L19.500 12z"/></svg>'; stage.classList.toggle("paused", !on); };
+    return b;
+  };
+
   function Story(box, views, make) {
     if (!box) return;
-    var stage = box.querySelector(".stage"), say = box.querySelector("output"), list = box.querySelector(".steps"), button = box.querySelector("[data-play]");
-    stage.textContent = "";
+    var stage = box.querySelector(".stage"), say = box.querySelector("output"), list = box.querySelector(".steps"), button = window.playButton(stage, toggle);
     var svg = el("svg", { role: "img", "aria-label": box.getAttribute("data-label") || "" }, stage), all = [], pics = [];
-    var wide = 1.93, phone = false, at = 0, t = 0, playing = false, held = false, ended = false, last = 0;
+    var wide = 1.93, phone = false, at = 0, t = 0, playing = false, held = false, last = 0;
     var api = {
       svg: svg,
       add: function (name, attrs, parent, text) { var e = el(name, attrs, parent || svg, text); all.push(e); e.style.display = "none"; e._v = 0; return e; },
@@ -56,14 +64,14 @@
     function tick(ms) {
       if (!playing) return;
       t += Math.min(0.1, (ms - last) / 1000); last = ms;
-      if (t > steps[at].d + 1) { if (at < steps.length - 1) go(at + 1); else { t = steps[at].d; playing = false; ended = true; label(); } }
+      if (t > steps[at].d + 1) go((at + 1) % steps.length);
       render(); if (playing) requestAnimationFrame(tick);
     }
-    function label() { button.textContent = playing ? L("Pause", "Pause") : ended ? L("Play again", "Noch einmal") : L("Play", "Abspielen"); }
-    function play() { if (playing || calm) return; if (ended) go(0); playing = true; last = performance.now(); label(); requestAnimationFrame(tick); }
+    function label() { button.state(playing); }
+    function play() { if (playing || calm) return; playing = true; last = performance.now(); label(); requestAnimationFrame(tick); }
     function pause() { playing = false; label(); }
     function go(i) {
-      at = i; t = calm ? steps[i].d : 0; ended = false; say.textContent = steps[i].text;
+      at = i; t = calm ? steps[i].d : 0; say.textContent = steps[i].text;
       buttons.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.style.setProperty("--done", j < i ? 1 : 0); });
       render();
     }
@@ -72,15 +80,15 @@
       var li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.textContent = s.title; li.appendChild(b); list.appendChild(li);
       b.addEventListener("click", function () { held = false; go(i); play(); }); return b;
     });
-    list.style.setProperty("--steps", steps.length);
+    list.style.setProperty("--steps", steps.length > 6 ? Math.ceil(steps.length / 2) : steps.length);
     function size() { var b = stage.getBoundingClientRect(); if (!b.width) return; wide = b.width / b.height; phone = wide < 1.4; render(); }
     function load() { pics.forEach(function (p) { p[0].setAttribute("href", ROOT + p[1]); }); pics = []; }
-    stage.addEventListener("click", toggle); button.addEventListener("click", toggle); if (calm) button.hidden = true;
+    stage.addEventListener("click", toggle);
     go(0); label(); size();
     if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener("resize", size);
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "900px" }).observe(stage);
-      new IntersectionObserver(function (e) { if (e[e.length - 1].intersectionRatio >= 0.45) { if (!held && !ended) play(); } else if (playing) pause(); }, { threshold: [0, 0.45] }).observe(stage);
+      new IntersectionObserver(function (e) { if (e[e.length - 1].intersectionRatio >= 0.45) { if (!held) play(); } else if (playing) pause(); }, { threshold: [0, 0.45] }).observe(stage);
     } else { load(); play(); }
   }
 
@@ -97,7 +105,9 @@
 
   Story(document.getElementById("story-kit"), {
     map: [[18, 286, 1294, 669], [300, 260, 730, 730]], all: [[0, 0, 2420, 1250], [1362, 0, 1058, 1058]], split: [[0, 0, 2420, 1250], [1362, 0, 1058, 1058]], one: [[0, 0, 2420, 1250], [1362, 190, 1058, 1058]],
-    spot: [[671.4, 724.2, 24.6, 27], [671.4, 724.2, 24.6, 27]], lines: [[671.5, 724.3, 53.42, 27.6], [672.2, 725.2, 23.4, 23.4]], bars: [[671.5, 724.3, 53.42, 27.6], [696.6, 724.2, 27.4, 27.4]]
+    spot: [[671.4, 724.2, 24.6, 27], [671.4, 724.2, 24.6, 27]], lines: [[671.5, 724.3, 53.42, 27.6], [672.2, 725.2, 23.4, 23.4]], bars: [[671.5, 724.3, 53.42, 27.6], [696.6, 724.2, 27.4, 27.4]],
+    stack: [[0, 0, 2420, 1250], [640, 40, 1180, 1180]], schema: [[0, 0, 2420, 1250], [590, 90, 780, 780]], when: [[0, 0, 2420, 1250], [1370, 90, 1010, 1010]], derived: [[0, 0, 2420, 1250], [40, 560, 860, 860]], meta: [[0, 0, 2420, 1250], [1370, 232, 1010, 1010]],
+    row: [[0, 0, 2420, 1250], [40, 110, 740, 740]], doc: [[0, 0, 2420, 1250], [800, 110, 800, 800]], check: [[0, 0, 2420, 1250], [1640, 110, 760, 760]]
   }, function (s) {
     var far = el("g", {}, s.svg), near = el("g", { transform: "translate(671.5 724.3) scale(0.0417)" }, s.svg);
     var white = s.add("rect", { x: -200, y: -200, width: 2900, height: 1700, fill: "#fff" }, far);
@@ -149,10 +159,79 @@
     [refHalo, ref].concat(rows.map(function (r) { return r.halo; }), rows.map(function (r) { return r.line; })).forEach(function (e) { e.setAttribute("clip-path", "url(#kit-photo)"); });
     var axis = s.add("line", { x1: MX, x2: MX, y1: 122, y2: 596, class: "k-mid" }, near), verdict = s.add("text", { x: 640, y: 640, class: "b-text b-bold s-good" }, near, L("The sensor matters more than the cell size", "Der Sensor zählt mehr als die Zellgröße"));
 
+    /* Further scenes on white paper: map layers, database, metadata */
+    var paper = s.add("rect", { x: -200, y: -200, width: 2900, height: 1700, fill: "#fff" }, far);
+    var GROUP = { rs: "#a8571c", base: "#37732f", insitu: "#1f6fb0", analysis: "#6a459c", metadata: "#1f3864" };
+    function rnd(i) { var v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+
+    // 1. Every map layer, stacked over the same catchment
+    var TILT = "matrix(1.02 0.13 -0.42 0.37 ";
+    var clipRing = el("clipPath", { id: "kit-ring" }, el("defs", {}, s.svg)); el("path", { d: poly(K.ring, true) }, clipRing);
+    function scaled(f) { return poly(K.ring.map(function (p) { return [(665 + (p[0] - 655) * f).toFixed(0), (640 + (p[1] - 630) * f).toFixed(0)]; }), true); }
+    var sheets = [
+      [L("Elevation", "Höhen"), L("5 grids, cells of 1 to 30 m", "5 Raster, Zellen von 1 bis 30 m"), function (g) { [["#8fb37a", 1], ["#b9cf8c", 0.82], ["#e3d69a", 0.62], ["#cfa468", 0.42], ["#a8763f", 0.22]].forEach(function (c) { el("path", { d: scaled(c[1]), fill: c[0], stroke: "#7c5a2c", "stroke-width": 1.5 }, g); }); }],
+      [L("Geology", "Geologie"), L("10,130 units, 2,025 faults", "10.130 Einheiten, 2.025 Störungen"), function (g) { ["#c9a0c4", "#e3b7a0", "#d98f6f", "#a9c6dc", "#8fb4cf", "#d8c98a", "#b4c79b"].forEach(function (c, i) { el("path", { d: "M" + (300 + i * 105) + " 250 q60 180 " + (-40 + 50 * rnd(i)) + " 350 t30 400 h120 q-60 -200 20 -400 t-30 -350z", fill: c, stroke: "#6f5a66", "stroke-width": 2 }, g); }); el("path", { d: "M420 900L760 280M640 930L930 420", stroke: "#a01c22", "stroke-width": 6, fill: "none" }, g); }],
+      [L("Land cover", "Landbedeckung"), L("7,012 areas, 2012 and 2018", "7.012 Flächen, 2012 und 2018"), function (g) { el("rect", { x: 300, y: 250, width: 720, height: 720, fill: "#4f8f4a" }, g); for (var i = 0; i < 58; i++) el("path", { d: "M" + (340 + rnd(i) * 620).toFixed(0) + " " + (300 + rnd(i + 90) * 620).toFixed(0) + "l" + (30 + 50 * rnd(i + 7)).toFixed(0) + " -18l34 40l-26 44l-58 -6z", fill: ["#e9d873", "#b5d57a", "#d9483b", "#f2e6a8"][i % 7 === 0 ? 2 : i % 3 === 0 ? 0 : i % 3] }, g); }],
+      [L("Boreholes", "Bohrungen"), L("16,120 points", "16.120 Punkte"), function (g) { el("rect", { x: 300, y: 250, width: 720, height: 720, fill: "#f3efe6" }, g); for (var i = 0; i < 230; i++) el("circle", { cx: (345 + rnd(i + 3) * 640).toFixed(0), cy: (300 + rnd(i + 400) * 640).toFixed(0), r: 5, fill: "#7a5533" }, g); }],
+      [L("Rivers", "Gewässer"), L("2,743 watercourses", "2.743 Gewässer"), function (g) { el("rect", { x: 300, y: 250, width: 720, height: 720, fill: "#e8f3fa" }, g); for (var i = 0; i < 34; i++) { var p = K.river[Math.floor(rnd(i) * K.river.length)], a = rnd(i + 50) * 6.3, x = p[0], y = p[1], d = "M" + x + " " + y; for (var j = 0; j < 7; j++) { x += Math.cos(a) * 34; y += Math.sin(a) * 34; a += (rnd(i * 9 + j) - 0.5) * 1.1; d += "L" + x.toFixed(0) + " " + y.toFixed(0); } el("path", { d: d, fill: "none", stroke: "#5aa9dc", "stroke-width": 4 }, g); } el("path", { d: poly(K.river), fill: "none", stroke: "#1a5fd0", "stroke-width": 11, "stroke-linejoin": "round" }, g); }],
+      [L("Roads", "Straßen"), L("39,536 sections", "39.536 Abschnitte"), function (g) { el("rect", { x: 300, y: 250, width: 720, height: 720, fill: "#f6f4ef" }, g); for (var i = 0; i < 26; i++) { var v = i % 2, q = 300 + rnd(i) * 680; el("path", { d: v ? "M" + q.toFixed(0) + " 240q" + (90 * rnd(i + 5) - 45).toFixed(0) + " 360 " + (140 * rnd(i + 8) - 70).toFixed(0) + " 740" : "M300 " + q.toFixed(0) + "q360 " + (90 * rnd(i + 5) - 45).toFixed(0) + " 740 " + (140 * rnd(i + 8) - 70).toFixed(0), fill: "none", stroke: i < 4 ? "#e0862a" : "#9b958a", "stroke-width": i < 4 ? 9 : 4 }, g); } }],
+      [L("Municipalities, river basin units", "Gemeinden, Flussgebietseinheiten"), L("159 areas", "159 Flächen"), function (g) { el("rect", { x: 300, y: 250, width: 720, height: 720, fill: "#eef0f7" }, g); for (var i = 0; i < 7; i++) for (var j = 0; j < 7; j++) { var P = function (a, b) { return (310 + a * 105 + 60 * rnd(a * 7 + b)).toFixed(0) + " " + (260 + b * 105 + 60 * rnd(a * 3 + b * 11)).toFixed(0); }; el("path", { d: "M" + P(i, j) + "L" + P(i + 1, j) + "L" + P(i + 1, j + 1) + "L" + P(i, j + 1) + "Z", fill: ["#d9dff0", "#e9e3f3", "#f5efe2", "#dfeee4"][(i * 3 + j) % 4], stroke: "#5a6797", "stroke-width": 4 }, g); } }],
+      [L("Monitoring stations", "Messstellen"), L("73 stations, 137 network links", "73 Stationen, 137 Netz-Zuordnungen"), function (g) { el("rect", { x: 300, y: 250, width: 720, height: 720, fill: "#fbfcfb" }, g); sets.forEach(function (d) { K[d[0]].forEach(function (p) { el("circle", { cx: p[0], cy: p[1], r: 13, fill: d[1], stroke: "#fff", "stroke-width": 3 }, g); }); }); }]
+    ].map(function (d, i) {
+      var y = 1080 - i * 124, g = s.add("g", {}, far), m = el("g", { transform: TILT + (560 - 1.02 * 665 + 0.42 * 630) + " " + (y - 0.13 * 665 - 0.37 * 630) + ")" }, g), c = el("g", { "clip-path": "url(#kit-ring)" }, m); d[2](c);
+      el("path", { d: poly(K.ring, true), fill: "none", stroke: "#1f3864", "stroke-width": 5, "stroke-linejoin": "round" }, m);
+      var t = s.add("g", {}, far); el("path", { d: "M" + (868 + 4 * i) + " " + y + "H1150", class: "k-lead" }, t); el("text", { x: 1172, y: y - 2, class: "s-text s-bold" }, t, d[0]); el("text", { x: 1172, y: y + 40, class: "s-text s-soft" }, t, d[1]); return { g: g, t: t };
+    });
+    var sum1 = s.add("g", {}, far); el("text", { x: 1800, y: 250, class: "s-big" }, sum1, L("18 datasets", "18 Datensätze")); el("text", { x: 1800, y: 304, class: "s-text" }, sum1, L("from German and", "von deutschen und")); el("text", { x: 1800, y: 350, class: "s-text" }, sum1, L("international providers", "internationalen Anbietern"));
+    var sum2 = s.add("g", {}, far); el("text", { x: 1800, y: 470, class: "s-text s-bold" }, sum2, L("One coordinate system", "Ein Koordinatensystem")); el("text", { x: 1800, y: 516, class: "s-text s-soft" }, sum2, "EPSG:25832"); el("text", { x: 1800, y: 600, class: "s-text s-bold" }, sum2, L("One rule for versions", "Eine Regel für Versionen")); el("text", { x: 1800, y: 646, class: "s-text s-soft" }, sum2, L("a new survey is a new", "eine neue Erhebung ist")); el("text", { x: 1800, y: 692, class: "s-text s-soft" }, sum2, L("row, not a new table", "eine Zeile, keine Tabelle"));
+
+    // 2. Time axis of the observation table: 87 chunks of 360 days
+    var chunks = []; for (var ci = 0; ci < 87; ci++) chunks.push(s.add("rect", { x: (X + ci * 11.04).toFixed(1), y: 1000, width: 9, height: 62, class: "k-chunk" }, far));
+    var years = s.add("g", {}, far); el("text", { x: X, y: 1106, class: "s-small" }, years, "1941"); el("text", { x: X + 960, y: 1106, class: "s-small s-right" }, years, "2026"); el("text", { x: X, y: 972, class: "s-text" }, years, L("one table, cut into 87 time slices of 360 days", "eine Tabelle, geteilt in 87 Zeitscheiben zu 360 Tagen"));
+
+    // 3. The five schemas
+    var f5 = s.add("rect", { x: 8, y: 8, width: 2404, height: 1234, class: "k-frame k-one" }, far), c5 = chip(8, 8, 1030, L("One PostgreSQL database: PostGIS + TimescaleDB", "Eine PostgreSQL-Datenbank: PostGIS + TimescaleDB"), "k-chip k-navy");
+    var tables = {}, boxes = [["rs", 60, 120, 500, 400, L("elevation models", "Höhenmodelle")], ["base", 600, 120, 750, 400, L("maps and stations", "Karten und Stationen")], ["insitu", 1390, 120, 970, 400, L("measurements", "Messwerte")], ["analysis", 60, 570, 1290, 390, L("calculated results", "berechnete Ergebnisse")], ["metadata", 1390, 570, 970, 390, L("descriptions, INSPIRE", "Beschreibungen, INSPIRE")]].map(function (b) {
+      var g = s.add("g", {}, far); el("rect", { x: b[1], y: b[2], width: b[3], height: b[4], rx: 8, class: "k-box", stroke: GROUP[b[0]] }, g); el("text", { x: b[1] + 26, y: b[2] + 52, class: "s-code s-name", fill: GROUP[b[0]] }, g, b[0]); el("text", { x: b[1] + b[3] - 26, y: b[2] + 50, class: "s-small s-right" }, g, b[5]); return g;
+    });
+    [["rs", "rs_dataset", L("5 grids", "5 Raster"), 86, 210, 448], ["rs", "dem tiles", L("in the database", "in der Datenbank"), 86, 296, 448], ["rs", "dem 1 m, 10 m", L("registered files", "registrierte Dateien"), 86, 382, 448],
+     ["base", "spatial_unit", "159", 626, 210, 340], ["base", "monitoring_station", "73", 984, 210, 340], ["base", "land_cover", num(7012), 626, 296, 340], ["base", "station_network", "137", 984, 296, 340], ["base", "geological_unit", num(10130), 626, 382, 340], ["base", "drainage_network", num(2743), 984, 382, 340],
+     ["insitu", "observation", num(1478789) + L(" rows", " Zeilen"), 1416, 210, 918],
+     ["analysis", "derivative_dataset", "16", 86, 660, 400], ["analysis", "pour_point", "4", 506, 660, 400], ["analysis", "catchment", "4", 926, 660, 398], ["analysis", "run", "1", 86, 800, 400], ["analysis", "observation_daily", L("always up to date", "immer aktuell"), 506, 800, 818],
+     ["metadata", "parameter", "153", 1416, 660, 448], ["metadata", "time_index", num(47847), 1886, 660, 448], ["metadata", "code_list", "179", 1416, 746, 448], ["metadata", "dataset_metadata", "28", 1886, 746, 448], ["metadata", "lineage", "76", 1416, 832, 918]].forEach(function (q, i) {
+      var g = s.add("g", {}, far); el("rect", { x: q[3], y: q[4], width: q[5], height: 66, rx: 5, class: "k-table", stroke: GROUP[q[0]] }, g); el("text", { x: q[3] + 13, y: q[4] + 42, class: "s-code s-tab" }, g, q[1]); el("text", { x: q[3] + q[5] - 12, y: q[4] + 42, class: "s-small s-right s-tab2" }, g, q[2]); tables[q[1]] = { g: g, i: i, x: q[3], y: q[4], w: q[5], group: q[0] };
+    });
+    var strip = []; for (ci = 0; ci < 87; ci++) strip.push(s.add("rect", { x: (1416 + ci * 10.56).toFixed(1), y: 300, width: 8.6, height: 46, class: "k-chunk" }, far));
+    var ticker = s.line(wave(1416, 2334, 430, 2.3, 34, 0.8), "k-wave", far); ticker.style.stroke = GROUP.insitu;
+    function port(n, side) { var t = tables[n]; return side === "b" ? [t.x + t.w / 2, t.y + 66] : side === "t" ? [t.x + t.w / 2, t.y] : side === "r" ? [t.x + t.w, t.y + 33] : [t.x, t.y + 33]; }
+    var refs = [["monitoring_station", "r", "observation", "l", L("where", "wo")], ["observation", "b", "time_index", "t", L("when", "wann")], ["observation", "b", "parameter", "t", L("what", "was")], ["rs_dataset", "b", "derivative_dataset", "t"], ["derivative_dataset", "r", "pour_point", "l"], ["pour_point", "r", "catchment", "l"], ["catchment", "t", "monitoring_station", "b"], ["observation", "b", "observation_daily", "r"]].map(function (q) {
+      var a = port(q[0], q[1]), b = port(q[2], q[3]), v = q[1] === "b" || q[1] === "t", d = v ? "M" + a + "C" + a[0] + " " + (a[1] + b[1]) / 2 + " " + (q[3] === "r" ? (b[0] + 90) + " " + b[1] : b[0] + " " + (a[1] + b[1]) / 2) + " " + b : "M" + a + "L" + b; return { p: s.line(d, "k-ref2", far), flow: s.add("path", { d: d, class: "k-run" }, far) };
+    });
+    var trio = [[L("Space", "Raum"), L("PostGIS: shapes, distances, inside or outside", "PostGIS: Formen, Abstände, innen oder außen"), GROUP.base], [L("Time", "Zeit"), L("TimescaleDB: 85 years of series in slices", "TimescaleDB: 85 Jahre Messreihen in Scheiben"), GROUP.insitu], [L("Meaning", "Bedeutung"), L("every table knows its source and its settings", "jede Tabelle kennt Quelle und Einstellungen"), GROUP.metadata]].map(function (q, i) { var g = s.add("g", {}, far), x = 60 + i * 780; el("rect", { x: x, y: 1010, width: 12, height: 110, fill: q[2] }, g); el("text", { x: x + 34, y: 1052, class: "s-text s-bold" }, g, q[0]); el("text", { x: x + 34, y: 1100, class: "s-small" }, g, q[1]); return g; });
+
+    // 4. Four questions, one statement each
+    var asks = [[L("How much water flows in each month?", "Wie viel Wasser fließt in jedem Monat?"), L("12 months from 6 gauges", "12 Monate aus 6 Pegeln")], [L("How much nitrate where farmland dominates?", "Wie viel Nitrat, wo Ackerland überwiegt?"), L("11 municipalities", "11 Gemeinden")], [L("How low do the rivers get?", "Wie niedrig werden die Flüsse?"), L("4 stations, 2016 to 2021", "4 Stationen, 2016 bis 2021")], [L("Does the elevation model change the answer?", "Ändert das Höhenmodell die Antwort?"), L("4 models side by side", "4 Modelle nebeneinander")]].map(function (q, i) { var g = s.add("g", {}, far), y = 742 + i * 96; el("path", { d: "M" + X + " " + (y - 10) + "l12 13l24 -28", class: "k-tick" }, g); el("text", { x: X + 58, y: y, class: "s-text s-bold" }, g, q[0]); el("text", { x: X + 58, y: y + 40, class: "s-small" }, g, q[1]); return g; });
+    var asks2 = s.add("text", { x: X, y: 1172, class: "s-text s-bold s-good" }, far, L("One SQL statement each, over space and time", "Je eine SQL-Abfrage, über Raum und Zeit"));
+
+    // 5. INSPIRE and ISO: a table row becomes a validated record
+    var card = s.add("g", {}, far); el("rect", { x: 60, y: 130, width: 640, height: 830, rx: 8, class: "k-box", stroke: GROUP.metadata }, card); el("text", { x: 88, y: 184, class: "s-code s-name", fill: GROUP.metadata }, card, "dataset_metadata"); el("text", { x: 88, y: 228, class: "s-small" }, card, L("what a record must say: ISO 19115", "was ein Datensatz sagen muss: ISO 19115"));
+    var sheetX = s.add("g", {}, far); el("path", { d: "M860 130H1490L1560 200V960H860Z", class: "k-paper" }, sheetX); el("path", { d: "M1490 130V200H1560", class: "k-paper" }, sheetX); el("text", { x: 892, y: 184, class: "s-text s-bold" }, sheetX, "XML"); el("text", { x: 892, y: 228, class: "s-small" }, sheetX, L("how it is written: ISO 19139", "wie er geschrieben wird: ISO 19139"));
+    var fields = [["title, abstract", "gmd:title"], ["inspire_theme", "gmd:descriptiveKeywords"], ["topic_category", "gmd:topicCategory"], ["use_conditions", "gmd:resourceConstraints"], ["point_of_contact", "gmd:pointOfContact"], ["conformity", "gmd:DQ_ConformanceResult"], [L("extent (computed)", "Ausdehnung (berechnet)"), "gmd:EX_GeographicBoundingBox"], [L("lineage (76 records)", "Herkunft (76 Einträge)"), "gmd:LI_Lineage"]].map(function (q, i) {
+      var y = 300 + i * 82, g = s.add("g", {}, far), x = s.add("text", { x: 892, y: y, class: "s-code" }, far, "<" + q[1] + ">"), m = s.add("g", {}, far); el("text", { x: 88, y: y, class: i > 5 ? "s-text s-soft" : "s-code" }, g, q[0]); el("path", { d: "M88 " + (y + 24) + "H672", class: "k-rule" }, g); el("rect", { width: 120, height: 16, rx: 8, fill: GROUP.metadata }, m); return { g: g, x: x, m: m, y: y };
+    });
+    var query = s.add("text", { x: 780, y: 110, class: "s-text s-bold s-mid" }, far, L("one query", "eine Abfrage"));
+    var judge = s.add("g", {}, far); el("text", { x: 1690, y: 184, class: "s-text s-bold" }, judge, "INSPIRE Reference Validator"); el("text", { x: 1690, y: 228, class: "s-small" }, judge, L("2 records tested: elevation, stations", "2 Datensätze geprüft: Höhen, Messstellen"));
+    var marks = []; for (ci = 0; ci < 39; ci++) { var mx = 1690 + (ci % 13) * 51, my = 258 + Math.floor(ci / 13) * 51, mg = s.add("g", {}, far), mr = el("rect", { x: mx, y: my, width: 43, height: 43, rx: 4 }, mg); el("path", { d: "M" + (mx + 10) + " " + (my + 22) + "l8 9l16 -19", class: "k-ok" }, mg); marks.push({ g: mg, r: mr }); }
+    var BAD = [4, 11, 17, 25, 33], score = s.add("text", { x: 1690, y: 496, class: "s-big" }, far), note = s.add("text", { x: 1690, y: 546, class: "s-text s-soft" }, far);
+    var annex = [["Annex I", L("Administrative units, hydrography, transport", "Verwaltungseinheiten, Gewässernetz, Verkehr"), ""], ["Annex II", L("Land cover, geology, ", "Bodenbedeckung, Geologie, "), L("elevation", "Höhe")], ["Annex III", L("Population, management zones, ", "Bevölkerung, Schutzgebiete, "), L("monitoring facilities", "Umweltüberwachung")]].map(function (q, i) { var g = s.add("g", {}, far), y = 650 + i * 112; el("rect", { x: 1690, y: y - 36, width: 10, height: 84, fill: GROUP.metadata }, g); el("text", { x: 1718, y: y, class: "s-text s-bold" }, g, q[0]); var t = el("text", { x: 1718, y: y + 38, class: "s-small" }, g); el("tspan", {}, t, q[1]); el("tspan", { class: "s-strong" }, t, q[2]); return g; });
+    var last = s.add("g", {}, far); el("text", { x: 60, y: 1060, class: "s-text s-bold" }, last, L("28 datasets are described this way. A correction is made once, in the database,", "28 Datensätze sind so beschrieben. Eine Korrektur erfolgt einmal, in der Datenbank,")); el("text", { x: 60, y: 1108, class: "s-text s-bold" }, last, L("and every later export is right. The next reporting cycle runs the same queries again.", "und jeder spätere Export stimmt. Der nächste Berichtszyklus nutzt dieselben Abfragen."));
+
     function base0(t) { s.show(white); s.show(map); river.style.strokeDashoffset = -t * 60; s.show(river, 0.95); }
     function series(a) { sets.forEach(function (d) { s.show(d.text, a); s.draw(d.line, 1, a); }); }
     function pins(d, a) { d.pins.forEach(function (p) { s.show(p, a); }); }
     function send(i, p, q, u) { var e = packs[i]; if (u <= 0 || u >= 1) return; e.setAttribute("cx", p[0] + (q[0] - p[0]) * u); e.setAttribute("cy", p[1] + (q[1] - p[1]) * u - Math.sin(u * Math.PI) * 40); s.show(e); }
+    function slices(list, u) { list.forEach(function (c, i) { var v = u * 95 - i; s.show(c, v > 0 ? 1 : 0); c.style.fill = v > 0 && v < 8 ? "#b5652a" : ""; }); }
+    function names(a) { sets.forEach(function (d) { s.show(d.text, a); }); }
 
     return [
       { title: L("The river basin", "Das Flussgebiet"), d: 7.5, text: L("The Nagold catchment in the northern Black Forest, 1,143.57 km². I made this map in ArcGIS Pro for my thesis. The symbols are the monitoring stations in and around it.", "Das Einzugsgebiet der Nagold im Nordschwarzwald, 1.143,57 km². Die Karte habe ich für die Masterarbeit in ArcGIS Pro erstellt. Die Symbole sind die Messstellen im Gebiet und in seiner Umgebung."),
@@ -160,37 +239,52 @@
           s.path([0, "map"]); base0(t); s.show(ring, 0.16 * ease(t, 2.2, 3)); s.draw(edge, ease(t, 0.4, 2.8));
           sets.forEach(function (d, i) { d.pins.forEach(function (p, j) { var a = 3 + i * 0.55 + j * 0.02, u = clamp((t - a) / 0.5); p.setAttribute("r", 17 + 26 * (1 - u)); s.show(p, u > 0 ? Math.min(1, u * 2) : 0); }); });
         } },
-      { title: L("The measurements", "Die Messwerte"), d: 8.5, text: L("73 stations deliver five kinds of data. Together they make almost 1.5 million observations.", "73 Messstellen liefern fünf Arten von Daten, zusammen fast 1,5 Millionen Beobachtungen."),
+      { title: L("The map layers", "Die Kartenebenen"), d: 10.5, text: L("Elevation, rocks, land cover, rivers, roads, municipalities and stations arrive in different formats. In the database they lie exactly on top of each other and can be combined. The patterns here are schematic.", "Höhen, Gestein, Landbedeckung, Gewässer, Straßen, Gemeinden und Messstellen kommen in verschiedenen Formaten. In der Datenbank liegen sie genau übereinander und lassen sich verbinden. Die Muster sind hier schematisch."),
         draw: function (t) {
-          s.path([0.1, "map", 1.5, "all"]); base0(t); s.show(ring, 0.16); s.draw(edge, 1);
+          s.path([0, "map", 1.2, "stack"]); if (t < 1.4) { base0(t); s.draw(edge, 1); sets.forEach(function (d) { pins(d, 1); }); } s.show(paper, ease(t, 0.5, 1.2));
+          sheets.forEach(function (q, i) { var a = 1 + i * 0.75, u = ease(t, a, a + 0.8), b = 4 * Math.sin(t * 1.3 - i * 0.6) * ease(t, 7.6, 8.4); q.g.setAttribute("transform", "translate(0 " + (-260 * (1 - u) + b).toFixed(1) + ")"); s.show(q.g, u); s.show(q.t, ease(t, a + 0.5, a + 0.9)); });
+          s.show(sum1, ease(t, 7.2, 7.8)); s.show(sum2, ease(t, 8.2, 8.8));
+        } },
+      { title: L("The time series", "Die Zeitreihen"), d: 10, text: L("73 stations deliver five kinds of measurements. Together they make almost 1.5 million observations, stored in a single table that TimescaleDB cuts into time slices.", "73 Messstellen liefern fünf Arten von Messwerten, zusammen fast 1,5 Millionen Beobachtungen. Sie stehen in einer einzigen Tabelle, die TimescaleDB in Zeitscheiben teilt."),
+        draw: function (t) {
+          s.path([0, "all"]); base0(t); s.show(ring, 0.16); s.draw(edge, 1); s.show(paper, 1 - ease(t, 0, 0.6));
           sets.forEach(function (d, i) {
-            var a = 1.2 + i * 0.95; pins(d, 1); s.show(d.text, ease(t, a + 0.5, a + 0.9)); s.draw(d.line, ease(t, a + 0.7, a + 2));
+            var a = 0.7 + i * 0.95; pins(d, 1); s.show(d.text, ease(t, a + 0.5, a + 0.9)); s.draw(d.line, ease(t, a + 0.7, a + 2));
             d.fly.forEach(function (f, j) { var u = ease(t, a + j * 0.05, a + 0.9 + j * 0.05), p = K[d[0]][j]; if (u <= 0 || u >= 1) return; f.setAttribute("cx", p[0] + (X - p[0]) * u); f.setAttribute("cy", p[1] + (d.y - p[1]) * u - Math.sin(u * Math.PI) * 60); s.show(f); });
           });
-          var v = ease(t, 2, 7); total.textContent = num(Math.round(1478789 * v)); s.show(total, ease(t, 1.8, 2.3)); s.show(totalText, ease(t, 1.8, 2.3));
+          var v = ease(t, 1.5, 6.5); total.textContent = num(Math.round(1478789 * v)); s.show(total, ease(t, 1.3, 1.8)); s.show(totalText, ease(t, 1.3, 1.8)); s.show(years, ease(t, 5.8, 6.3)); slices(chunks, clamp((t - 6) / 2.6));
         } },
       { title: L("The usual way", "Der übliche Weg"), d: 10.5, text: L("Maps usually sit in one system and sensor data in another. Even a simple question, how much water the rivers of this basin carry in each month, takes three steps and a script between the two.", "Karten liegen meist in einem System, Messwerte in einem anderen. Schon eine einfache Frage, wie viel Wasser die Flüsse dieses Gebiets in jedem Monat führen, braucht drei Schritte und ein Skript dazwischen."),
         draw: function (t) {
           s.path([0, "all", 0.9, "split"]); base0(t); s.show(ring, 0.16); s.draw(edge, 1); sets.forEach(function (d) { pins(d, 1); }); series(1);
-          var out = 1 - ease(t, 0, 0.4); s.show(total, out); s.show(totalText, out);
+          var out = 1 - ease(t, 0, 0.4); [total, totalText, years].concat(chunks).forEach(function (e) { s.show(e, out); });
           s.show(f1, ease(t, 0.6, 1)); s.show(c1, ease(t, 0.6, 1)); s.show(f2, ease(t, 0.9, 1.3)); s.show(c2, ease(t, 0.9, 1.3)); s.show(script, ease(t, 1.5, 1.9));
           todo.forEach(function (e, i) { s.show(e, ease(t, 2 + i * 2.2, 2.4 + i * 2.2)); }); s.show(price, ease(t, 8.3, 8.8));
           for (var i = 0; i < 5; i++) { send(i, K.flow[i], [1100, 608], (t - 2.3 - i * 0.15) / 1.2); send(5 + i, [1390, 608], [1500 + i * 60, sets[1].y], (t - 4.4 - i * 0.15) / 1.2); send(10 + i, [1500 + i * 60, sets[1].y + 20], [760, 620], (t - 6.6 - i * 0.15) / 1.3); }
         } },
-      { title: L("One database", "Eine Datenbank"), d: 10.5, text: L("I put both into one PostgreSQL database. The outline from the map picks the gauges, their series are averaged on the spot, and one SQL statement gives the answer. The bar heights between the lowest and the highest month are schematic.", "Ich habe beides in eine PostgreSQL-Datenbank gebracht. Der Umriss aus der Karte wählt die Pegel aus, ihre Zeitreihen werden direkt gemittelt, und eine einzige SQL-Abfrage liefert die Antwort. Die Balkenhöhen zwischen dem niedrigsten und dem höchsten Monat sind schematisch."),
+      { title: L("The prototype", "Der Prototyp"), d: 13, text: L("My prototype holds everything in one database with five schemas: elevation models, maps and stations, measurements, results, and the descriptions of all of it. The links between the tables connect place, time and meaning.", "Mein Prototyp hält alles in einer Datenbank mit fünf Schemata: Höhenmodelle, Karten und Stationen, Messwerte, Ergebnisse und die Beschreibung von allem. Die Verknüpfungen der Tabellen verbinden Ort, Zeit und Bedeutung."),
         draw: function (t) {
-          s.path([1.4, "split", 2.3, "one"]); base0(t); s.draw(edge, 1); var out = 1 - ease(t, 0, 0.5), merge = ease(t, 0.4, 1.2);
-          [c1, c2, script, price, f1, f2].concat(todo).forEach(function (e) { s.show(e, out); }); s.show(f3, merge); s.show(c3, merge);
-          s.show(ring, 0.16 + 0.4 * ease(t, 1.6, 2.2)); var hot = ease(t, 3, 3.6);
-          sets.forEach(function (d, i) { pins(d, i === 1 ? 1 : 1 - 0.85 * hot); s.show(d.text, i === 1 ? 1 : 1 - 0.7 * hot); s.draw(d.line, 1, i === 1 ? 1 : 1 - 0.75 * hot); });
-          sets[1].pins.forEach(function (p) { p.setAttribute("r", 17 + 5 * hot * (1 + Math.sin(t * 5) * 0.4)); }); s.show(sets[1].hot, ease(t, 4.2, 4.8));
-          joins.forEach(function (j, i) { s.draw(j, ease(t, 2.4 + i * 0.12, 4 + i * 0.12), 0.95); });
-          code.forEach(function (e, i) { s.show(e, ease(t, 1.6 + i * 0.5, 1.9 + i * 0.5)); });
-          s.show(base, ease(t, 5, 5.3)); s.show(months, ease(t, 5, 5.3)); s.show(range, ease(t, 6.4, 6.9));
-          bars.forEach(function (b, i) { var h = 210 * shape[i] * ease(t, 5.2 + i * 0.08, 6 + i * 0.08); b.setAttribute("height", Math.max(0.1, h)); b.setAttribute("y", BY - h); s.show(b, h > 0 ? 1 : 0); });
-          s.show(win, ease(t, 7.2, 7.7)); s.show(win2, ease(t, 7.6, 8.1));
+          s.path([1.2, "schema", 5.2, "schema", 6, "when", 8, "when", 8.8, "derived", 10.2, "derived", 11, "meta"]); if (t < 0.9) { base0(t); s.show(f1); s.show(f2); s.show(c1); s.show(c2); series(1); } s.show(paper, ease(t, 0, 0.8)); s.show(f5, ease(t, 0.5, 1)); s.show(c5, ease(t, 0.5, 1));
+          boxes.forEach(function (b, i) { s.show(b, ease(t, 0.9 + i * 0.35, 1.3 + i * 0.35)); });
+          Object.keys(tables).forEach(function (n) { var q = tables[n], a = 1.5 + q.i * 0.14, u = ease(t, a, a + 0.45); q.g.setAttribute("transform", "translate(0 " + (-26 * (1 - u)).toFixed(1) + ")"); s.show(q.g, u); });
+          slices(strip, clamp((t - 2.8) / 2.2)); s.draw(ticker, ease(t, 3.6, 5.6));
+          refs.forEach(function (q, i) { var a = 5 + i * 0.4; s.draw(q.p, ease(t, a, a + 0.8)); q.flow.style.strokeDashoffset = -t * 46; s.show(q.flow, ease(t, a + 0.7, a + 1)); });
+          trio.forEach(function (g, i) { s.show(g, ease(t, 8.8 + i * 0.5, 9.3 + i * 0.5)); });
         } },
-      { title: L("Which elevation model?", "Welches Höhenmodell?"), d: 13, text: L("The outline itself comes from an elevation model. I calculated it from four models and compared each with the official boundary (dark blue). A finer grid changed little. A better sensor changed a lot.", "Der Umriss selbst stammt aus einem Höhenmodell. Ich habe ihn aus vier Modellen berechnet und jeweils mit der amtlichen Grenze (dunkelblau) verglichen. Ein feineres Raster änderte wenig, ein besserer Sensor viel."),
+      { title: L("Questions in SQL", "Fragen in SQL"), d: 15, text: L("Now one SQL statement is enough: the outline from the map picks the gauges and their series are averaged on the spot. Other questions work the same way, because place and time live together. Bar heights between the lowest and the highest month are schematic.", "Jetzt genügt eine SQL-Abfrage: Der Umriss aus der Karte wählt die Pegel aus, ihre Zeitreihen werden direkt gemittelt. Andere Fragen funktionieren genauso, weil Ort und Zeit zusammenliegen. Die Balkenhöhen zwischen dem niedrigsten und dem höchsten Monat sind schematisch."),
+        draw: function (t) {
+          s.path([0, "one"]); base0(t); s.draw(edge, 1); s.show(paper, 1 - ease(t, 0, 0.7)); s.show(f3); s.show(c3);
+          s.show(ring, 0.16 + 0.4 * ease(t, 1.2, 1.8)); var hot = ease(t, 2.6, 3.2), end = 1 - ease(t, 8.4, 8.9);
+          sets.forEach(function (d, i) { pins(d, i === 1 ? 1 : 1 - 0.85 * hot * end); s.show(d.text, i === 1 ? 1 : 1 - 0.7 * hot * end); s.draw(d.line, 1, i === 1 ? 1 : 1 - 0.75 * hot * end); });
+          sets[1].pins.forEach(function (p) { p.setAttribute("r", 17 + 5 * hot * end * (1 + Math.sin(t * 5) * 0.4)); }); s.show(sets[1].hot, ease(t, 3.8, 4.4) * end);
+          joins.forEach(function (j, i) { s.draw(j, ease(t, 2 + i * 0.12, 3.6 + i * 0.12), 0.95 * end); });
+          code.forEach(function (e, i) { s.show(e, ease(t, 1.2 + i * 0.5, 1.5 + i * 0.5) * end); });
+          s.show(base, ease(t, 4.6, 4.9) * end); s.show(months, ease(t, 4.6, 4.9) * end); s.show(range, ease(t, 6, 6.5) * end);
+          bars.forEach(function (b, i) { var h = 210 * shape[i] * ease(t, 4.8 + i * 0.08, 5.6 + i * 0.08); b.setAttribute("height", Math.max(0.1, h)); b.setAttribute("y", BY - h); s.show(b, h > 0 ? end : 0); });
+          s.show(win, ease(t, 6.6, 7.1) * end); s.show(win2, ease(t, 6.9, 7.4) * end);
+          asks.forEach(function (g, i) { s.show(g, ease(t, 9 + i * 0.8, 9.5 + i * 0.8)); }); s.show(asks2, ease(t, 12.4, 12.9));
+        } },
+      { title: L("Four elevation models", "Vier Höhenmodelle"), d: 13, text: L("The outline itself comes from an elevation model. I calculated it from four models and compared each with the official boundary (dark blue). A finer grid changed little. A better sensor changed a lot.", "Der Umriss selbst stammt aus einem Höhenmodell. Ich habe ihn aus vier Modellen berechnet und jeweils mit der amtlichen Grenze (dunkelblau) verglichen. Ein feineres Raster änderte wenig, ein besserer Sensor viel."),
         draw: function (t) {
           s.path([0.2, "one", 2.6, "lines", 9.9, "lines", 10.8, "bars"]);
           if (t < 2.8) { var leave = 1 - ease(t, 0.9, 1.9); s.show(white); s.show(map); s.show(ring, 0.16 * leave); s.draw(edge, 1, leave); s.show(river, 0.95 * leave); s.show(f3, 1 - ease(t, 0, 0.5)); s.show(c3, 1 - ease(t, 0, 0.5)); }
@@ -202,6 +296,15 @@
             r.va.setAttribute("x", MX - 10 - r[3] * x); r.vb.setAttribute("x", MX + 10 + r[4] * x); s.show(r.va, ease(t, a + 1.1, a + 1.4)); s.show(r.vb, ease(t, a + 1.1, a + 1.4));
           });
           s.show(verdict, ease(t, 10.8, 11.3));
+        } },
+      { title: L("INSPIRE and ISO", "INSPIRE und ISO"), d: 14.5, text: L("European law (INSPIRE) asks for data that others can find and understand. One query turns each table row into a metadata record that follows ISO 19115 and ISO 19139. The first test found five errors. After the corrections, both tested records passed all 39 checks.", "Europäisches Recht (INSPIRE) verlangt Daten, die andere finden und verstehen können. Eine Abfrage macht aus jeder Tabellenzeile einen Metadatensatz nach ISO 19115 und ISO 19139. Der erste Test fand fünf Fehler. Nach den Korrekturen bestanden beide geprüften Datensätze alle 39 Prüfungen."),
+        draw: function (t) {
+          s.path([0.6, "row", 3, "row", 3.8, "doc", 5.6, "doc", 6.4, "check"]); s.show(paper); s.show(f5); s.show(c5); s.show(card, ease(t, 0.3, 0.8)); s.show(sheetX, ease(t, 1.2, 1.7)); s.show(query, ease(t, 1.6, 2));
+          fields.forEach(function (q, i) { var a = 2 + i * 0.42, u = clamp((t - a) / 0.6); s.show(q.g, ease(t, 0.5 + i * 0.08, 0.9 + i * 0.08)); q.m.setAttribute("transform", "translate(" + (560 + 300 * u) + " " + (q.y - 18) + ")"); s.show(q.m, u > 0 && u < 1 ? 1 : 0); s.show(q.x, ease(t, a + 0.5, a + 0.8)); });
+          s.show(judge, ease(t, 5.8, 6.3)); var fixed = t > 9.2, n = 0;
+          marks.forEach(function (m, i) { var a = 6.4 + i * 0.045, bad = BAD.indexOf(i) >= 0 && !fixed; s.show(m.g, ease(t, a, a + 0.2)); m.r.setAttribute("fill", bad ? "#c42024" : "#2e8540"); m.g.lastChild.style.display = bad ? "none" : ""; if (t > a && !bad) n++; });
+          score.textContent = n + L(" of 39", " von 39"); s.show(score, ease(t, 6.4, 6.8)); note.textContent = t < 8.6 ? "" : fixed ? L("corrected in the database, all passed", "in der Datenbank korrigiert, alles bestanden") : L("first round: 5 errors", "erste Runde: 5 Fehler"); s.show(note, ease(t, 8.4, 8.7));
+          annex.forEach(function (g, i) { s.show(g, ease(t, 10 + i * 0.5, 10.5 + i * 0.5)); }); s.show(last, ease(t, 11.8, 12.4));
         } }
     ];
   });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Water monitoring in one spatial database, Okan Turhan</title>
+<title>KIT M.Sc. Master's Thesis, Okan Turhan</title>
 <meta name="description" content="Master's thesis at KIT: catchments, elevation models and sensor series in one PostgreSQL database with PostGIS and TimescaleDB.">
 <link rel="alternate" hreflang="de" href="de/water-monitoring.html">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -29,9 +29,9 @@
 
 <main class="wrap" id="main">
 <div class="page-head">
-  <h1>Water monitoring in one spatial database</h1>
-  <p class="role">Catchments, elevation models and sensor series usually live in separate systems. I built a database that holds all of them and answers monitoring questions with plain SQL.</p>
-  <p class="where">Master's thesis, Karlsruhe Institute of Technology (KIT), Geodetic Institute, September 2026, grade 1.0</p>
+  <img class="logo" src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology"><h1>KIT M.Sc. Master's Thesis</h1>
+  <p class="role">Supporting Water Monitoring with DEM-Derived Catchments, INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</p>
+  <p class="where">Karlsruhe Institute of Technology (KIT), Geodetic Institute, September 2026, grade 1.0</p>
 </div>
 
 <div class="article">
@@ -47,14 +47,13 @@
         <ol class="steps"></ol>
         <div class="tour-foot">
           <output></output>
-          <div class="controls"><button type="button" data-play>Play</button></div>
         </div>
         <figcaption>Maps: Okan Turhan, ArcGIS Pro, 2026. Imagery: Earthstar Geographics; Microsoft, Vantor. Sensor curves are schematic.</figcaption>
       </figure>
 
   <h2>The problem</h2>
   <p>The EU Water Framework Directive asks authorities the same questions about every catchment, every six years. In practice the catchment is prepared in desktop GIS, the sensor data sits in a separate time-series store, and a script has to move values between them. That script must be maintained, and it is the place where station IDs drift apart unnoticed.</p>
-  <p>I wanted to know whether the whole workflow, from raw data to validated metadata, can run inside one open-source database. The test area is the Nagold, a river in the northern Black Forest with a catchment of 1,143.57&nbsp;km².</p>
+  <p>I wanted to know whether the whole workflow, from raw data to validated metadata, can run inside one open-source database. The building blocks are known. A single open system that joins all of them was missing, so I built a prototype and filled it with real data. The test area is the Nagold, a river in the northern Black Forest with a catchment of 1,143.57&nbsp;km².</p>
 
   <figure class="mid">
     <img src="assets/nagold-stations.jpg" width="1342" height="1250" loading="lazy" alt="Satellite map of the Nagold catchment with a 20 km buffer around it and the monitoring stations">
