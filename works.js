@@ -202,29 +202,6 @@
       { title: L("The movement", "Die Bewegung"), d: 7, text: L("The sliding mass turns along this circle: it drops at the top and pushes forward at the toe.", "Die Rutschmasse dreht sich entlang dieses Kreises: Oben sackt sie ab, am Fuß schiebt sie sich vor."), draw: function (t) { base(t); s.path(views); s.show(gap); var a = -9 * ease(t, 0.8, 4.6); mass.setAttribute("transform", "rotate(" + a.toFixed(3) + " " + cx + " " + cy + ")"); s.show(mass); s.draw(best, 1); s.show(hub); rad.forEach(function (r) { s.draw(r, 1, 0.6); }); s.show(c3, ease(t, 0.3, 0.8)); } }];
   }
 
-  /* ---------- River basin plans (schematic) ---------- */
-
-  function basin(s) {
-    var bg = paper(s, "#eef3ec"), out = poly(blob(520, 400, 345, 0.6, 40), true), clip = el("clipPath", { id: "w" + Math.random().toString(36).slice(2) }, s.svg); el("path", { d: out }, clip);
-    var land = s.add("path", { d: out, fill: "#fbfdf8" }), g = el("g", { "clip-path": "url(#" + clip.id + ")" }, s.svg);
-    var B = [["M60 20H560C520 130 560 210 470 300C380 360 230 330 60 400Z", "#bcd9ee", 1], ["M560 20H1000V330C860 300 760 380 640 330C560 310 520 300 470 300C560 210 520 130 560 20Z", "#a9cbe6", 0], ["M60 400C230 330 380 360 470 300C520 300 560 310 640 330C640 450 560 520 560 800H60Z", "#cfe4f2", 1], ["M640 330C760 380 860 300 1000 330V800H560C560 520 640 450 640 330Z", "#b4d3ea", 2]].map(function (b) { return { e: s.add("path", { d: b[0], fill: b[1], stroke: "#fff", "stroke-width": 6 }, g), c: s.add("path", { d: b[0], fill: ["#d98032", "#5aa05a", "#e0b23c"][b[2]], stroke: "#fff", "stroke-width": 6 }, g) }; });
-    var riv = ["M880 190C780 250 700 300 620 390S470 560 250 600", "M420 110C450 210 540 290 596 420", "M760 640C690 590 600 560 480 516", "M230 330C300 380 350 460 392 552"].map(function (d, i) { var p = s.line(d, "w-riv", g); p.style.strokeWidth = i ? 6 : 11; return p; }), edge = s.line(out, "w-edge");
-    var wells = [[300, 250], [420, 190], [380, 420], [250, 470], [560, 200], [505, 110], [630, 330], [720, 470], [540, 560], [650, 560], [420, 570], [300, 590]].map(function (p) { var q = s.add("g", { transform: "translate(" + p + ")" }); el("circle", { r: 15, fill: "#fff", stroke: "#1f3864", "stroke-width": 5 }, q); el("circle", { r: 5.5, fill: "#1f3864" }, q); return { g: q, p: p, fly: s.add("circle", { r: 9, fill: "#b5652a" }) }; });
-    var tab = pane(s, 1000, 70, 540, 620, L("Groundwater database", "Grundwasserdatenbank")), head = s.add("g", {}); [[1030, L("well", "Brunnen")], [1200, L("level", "Spiegel")], [1366, L("quality", "Qualität")]].forEach(function (h) { el("text", { x: h[0], y: 162, class: "w-t w-b", fill: "#1f3864" }, head, h[1]); }); el("path", { d: "M1026 180H1514", stroke: "#b9c8cf", "stroke-width": 3 }, head);
-    var rows = wells.slice(0, 9).map(function (w, i) { var r = s.add("g", {}), y = 226 + i * 52; el("text", { x: 1030, y: y, class: "w-t" }, r, "W " + (i + 1)); el("text", { x: 1200, y: y, class: "w-t" }, r, T.num(12 + 31 * rnd(i + 4), 1) + " m"); el("rect", { x: 1366, y: y - 21, width: 34 + 110 * rnd(i + 21), height: 24, rx: 3, fill: "#6fa8d2" }, r); return r; });
-    var sheet = s.add("g", {}); el("rect", { x: 1010, y: 110, width: 520, height: 560, rx: 6, fill: "#fff", stroke: "#b9c8cf", "stroke-width": 2.5 }, sheet); el("text", { x: 1046, y: 172, class: "w-h2", fill: "#1f3864" }, sheet, L("Condition of the", "Zustand der")); el("text", { x: 1046, y: 214, class: "w-h2", fill: "#1f3864" }, sheet, L("groundwater bodies", "Grundwasserkörper"));
-    var key = [["#5aa05a", L("good", "gut")], ["#e0b23c", L("at risk", "gefährdet")], ["#d98032", L("measures needed", "Maßnahmen nötig")]].map(function (k, i) { var q = s.add("g", {}); el("rect", { x: 1046, y: 262 + i * 62, width: 52, height: 34, rx: 3, fill: k[0] }, q); el("text", { x: 1120, y: 289 + i * 62, class: "w-t" }, q, k[1]); return q; }), lines = [0, 1, 2, 3].map(function (i) { return s.line("M1046 " + (490 + i * 42) + "H" + [1490, 1440, 1480, 1320][i], "w-text"); });
-    function base() { s.show(bg); s.show(land); s.show(edge); edge.style.strokeDashoffset = 0; riv.forEach(function (r) { s.draw(r, 1); }); }
-    return [{ title: L("Know the basin", "Das Gebiet kennen"), d: 7, text: L("A river basin has two water systems: the rivers on the surface and the groundwater bodies below. A plan needs both.", "Ein Flussgebiet hat zwei Wassersysteme: die Flüsse an der Oberfläche und die Grundwasserkörper darunter. Ein Plan braucht beide."), draw: function (t) {
-      s.show(bg); s.path([0, "left"]); s.show(land, ease(t, 0.2, 1)); B.forEach(function (b, i) { s.show(b.e, ease(t, 3.4 + i * 0.5, 4 + i * 0.5)); }); riv.forEach(function (r, i) { s.draw(r, ease(t, 1.2 + i * 0.4, 2.6 + i * 0.4)); }); s.draw(edge, ease(t, 0.2, 2));
-    } }, { title: L("Collect the data", "Daten sammeln"), d: 8.5, text: L("Wells are visited and measured. Levels and water quality go into one database, so every value keeps its place.", "Brunnen werden besucht und vermessen. Wasserspiegel und Qualität kommen in eine Datenbank, so behält jeder Wert seinen Ort."), draw: function (t) {
-      base(); s.path([0, "left", 1.4, "left", 2.4, "right"]); B.forEach(function (b) { s.show(b.e); }); wells.forEach(function (w, i) { s.show(w.g, ease(t, 0.3 + i * 0.12, 0.6 + i * 0.12)); }); s.show(tab, ease(t, 0.2, 0.9)); s.show(head, ease(t, 0.6, 1.2));
-      rows.forEach(function (r, i) { var a = 1.8 + i * 0.6, u = ease(t, a, a + 0.9), w = wells[i]; if (u > 0 && u < 1) { w.fly.setAttribute("cx", w.p[0] + (1030 - w.p[0]) * u); w.fly.setAttribute("cy", w.p[1] + (218 + i * 52 - w.p[1]) * u - 90 * Math.sin(Math.PI * u)); s.show(w.fly); } s.show(r, ease(t, a + 0.8, a + 1.1)); });
-    } }, { title: L("Show the result", "Ergebnis zeigen"), d: 8, text: L("The map shows the condition of each groundwater body. From here the plan decides where measures come first.", "Die Karte zeigt den Zustand jedes Grundwasserkörpers. Damit entscheidet der Plan, wo Maßnahmen zuerst kommen."), draw: function (t) {
-      base(); s.path([0, "left", 3.4, "left", 4.6, "right"]); B.forEach(function (b, i) { s.show(b.e); s.show(b.c, ease(t, 0.6 + i * 0.6, 1.2 + i * 0.6)); }); wells.forEach(function (w) { s.show(w.g, 1 - 0.6 * ease(t, 0.4, 1)); }); s.show(sheet, ease(t, 2.6, 3.3)); key.forEach(function (k, i) { s.show(k, ease(t, 3.4 + i * 0.4, 3.9 + i * 0.4)); }); lines.forEach(function (l, i) { s.draw(l, ease(t, 4.8 + i * 0.35, 5.3 + i * 0.35)); });
-    } }];
-  }
-
   /* ---------- Ground of a dam (schematic) ---------- */
 
   function dam(s) {
@@ -315,10 +292,10 @@
   /* ---------- Cards and windows ---------- */
 
   function chapters(make) { return function (box) { T.Story(box, ALL, make); }; }
-  var FILMS = { land: chapters(land), currency: function (b) { Film(b, currency); }, event: function (b) { Film(b, events); }, lidar: chapters(lidar), slide: chapters(slide), basin: chapters(basin), dam: chapters(dam) };
+  var FILMS = { land: chapters(land), currency: function (b) { Film(b, currency); }, event: function (b) { Film(b, events); }, lidar: chapters(lidar), slide: chapters(slide), dam: chapters(dam) };
   [].forEach.call(document.querySelectorAll("[data-work]"), function (card) {
     var id = card.getAttribute("data-work"), win = document.getElementById("work-" + id), pic = card.querySelector(".thumb"), started = false; if (!win) return;
-    if (id === "lidar") T.Poster(pic, card, ALL, lidar, 1, 3.6); if (id === "slide") T.Poster(pic, card, ALL, slide, 2, 4.6); if (id === "basin") T.Poster(pic, card, ALL, basin, 2, 8); if (id === "dam") T.Poster(pic, card, ALL, dam, 2, 8.5);
+    if (id === "lidar") T.Poster(pic, card, ALL, lidar, 1, 3.6); if (id === "slide") T.Poster(pic, card, ALL, slide, 2, 4.6); if (id === "dam") T.Poster(pic, card, ALL, dam, 2, 8.5);
     card.addEventListener("click", function () { if (!win.showModal) return; win.showModal(); document.documentElement.classList.add("window-open"); document.dispatchEvent(new Event("cover")); if (!started) { started = true; FILMS[id](win.querySelector(".tour")); } });
     win.addEventListener("close", function () { document.documentElement.classList.remove("window-open"); document.dispatchEvent(new Event("cover")); card.focus({ preventScroll: true }); });
     win.addEventListener("click", function (ev) { if (ev.target === win || ev.target.closest(".close")) win.close(); });
