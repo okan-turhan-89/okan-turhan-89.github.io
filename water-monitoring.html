@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water monitoring in one spatial database, Okan Turhan</title>
+<meta name="description" content="Master's thesis at KIT: catchments, terrain and 1.5 million observations in one PostgreSQL database with PostGIS and TimescaleDB.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head wrap">
+  <a href="index.html">Okan Turhan</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<div class="page-head">
+  <h1>Water monitoring in one spatial database</h1>
+  <p class="role">Catchments, elevation models and sensor series usually live in separate systems. I built a database that holds all of them and answers monitoring questions with plain SQL.</p>
+  <p class="where">Master's thesis, Karlsruhe Institute of Technology (KIT), Geodetic Institute, September 2026, grade 1.0</p>
+</div>
+
+<div class="article">
+  <dl class="facts">
+    <div><dt>observations in one table, 1941 to 2026</dt><dd>1,478,789</dd></div>
+    <div><dt>source datasets from German and international providers</dt><dd>18</dd></div>
+    <div><dt>automated checks after every import, none failing</dt><dd>74</dd></div>
+    <div><dt>INSPIRE metadata tests passed, for both records tested</dt><dd>39 of 39</dd></div>
+  </dl>
+
+  <h2>The problem</h2>
+  <p>The EU Water Framework Directive asks authorities the same questions about every catchment, every six years. In practice the catchment is prepared in desktop GIS, the sensor data sits in a separate time-series store, and a script has to move values between them. That script must be maintained, and it is the place where station IDs drift apart unnoticed.</p>
+  <p>I wanted to know whether the whole workflow, from raw data to validated metadata, can run inside one open-source database. The test area is the Nagold, a river in the northern Black Forest with a catchment of 1,143.57&nbsp;km².</p>
+
+  <figure class="mid">
+    <img src="assets/nagold-stations.jpg" width="1342" height="1250" alt="Satellite map of the Nagold catchment with a 20&nbsp;km buffer around it and the monitoring stations">
+    <ul class="key">
+      <li><i style="--c:#1255cc"></i>Nagold catchment</li>
+      <li><i style="--c:#9a19c9"></i>Data area, 20&nbsp;km buffer</li>
+      <li><i class="plus" style="--c:#1255cc"></i>River discharge</li>
+      <li><i class="plus" style="--c:#f012b8"></i>Water temperature</li>
+      <li><i class="tri" style="--c:#7a1a1a"></i>Springs</li>
+      <li><i class="tri" style="--c:#4ee01c"></i>Boreholes</li>
+      <li><i class="tri" style="--c:#a8960c"></i>Dug wells</li>
+      <li><i class="tri" style="--c:#f2661e"></i>Piezometers</li>
+      <li>Circles: groundwater quantity</li>
+      <li>Clouds: rain gauges</li>
+    </ul>
+    <figcaption>The 73 stations in the database. Only five of the 17 rain gauges lie inside the catchment, so the data area is larger than the study area. Map: Okan Turhan. Imagery: Earthstar Geographics.</figcaption>
+  </figure>
+
+  <h2>The database</h2>
+  <p>One PostgreSQL instance carries five schemas. The same five names are used for the folders in which the data is prepared, so a file and a table with the same content are easy to match.</p>
+  <div class="schemas">
+    <section><code>rs</code><p>Elevation models: SRTM, ASTER and the state laser scanning model at 1, 10 and 30&nbsp;m</p></section>
+    <section><code>base</code><p>Boundaries, rivers, stations, land cover, geology, population, roads</p></section>
+    <section><code>insitu</code><p>Rain, discharge, groundwater and temperature in one TimescaleDB hypertable</p></section>
+    <section class="wide derived"><code>analysis</code><p>Everything that can be calculated again: flow grids, outlets, catchments, daily averages. Each result records the settings that produced it.</p></section>
+    <section class="wide meta"><code>metadata</code><p>Code lists, parameter versions, lineage and INSPIRE records for the other four</p></section>
+  </div>
+  <p>One rule decided the table design: a difference in what is described gets its own table, a difference in when or how it was described gets a column. Two land cover surveys share a table. So do four versions of the same catchment, one per elevation model.</p>
+
+  <h2>One question, one statement</h2>
+  <p>Because TimescaleDB runs inside PostgreSQL, a catchment polygon and a sensor series can be joined like any two tables. This is the seasonal discharge of a catchment:</p>
+<pre><code>SELECT date_part('month', o.observed_at) AS month,
+       avg(o.value)                      AS mean_discharge
+FROM   analysis.catchment       AS c
+JOIN   base.monitoring_station  AS s ON ST_Contains(c.geom, s.geom)
+JOIN   insitu.observation       AS o ON o.station_id = s.station_id
+WHERE  c.dem_source   = :elevation_model
+AND    o.parameter_id = :discharge
+GROUP  BY month
+ORDER  BY month;</code></pre>
+  <p>The version above is simplified and reads the raw table. The thesis query reads a daily aggregate. It returned twelve monthly means between 2.06 and 7.47&nbsp;m³/s from six stations. Three further questions, on nitrate, low flow and the elevation models, also took one statement each.</p>
+
+  <h2>Which elevation model finds the right boundary?</h2>
+  <p>I delineated the Nagold catchment four times with identical settings and compared each result with the boundary published by the state authority. The bars show how much land each version places on the wrong side of that line.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison of four elevation models">
+    <table class="bars" style="--miss:#b5652a; --add:#2a78b5">
+      <caption class="sr">Area missed, area added, net difference in total area and overlap with the official boundary for four elevation models</caption>
+      <thead><tr><th scope="col">Elevation model</th><th scope="col" class="miss">Land missed, km²</th><th scope="col" class="add">Land added, km²</th><th scope="col" class="num">Total area off by, km²</th><th scope="col" class="num">Overlap (IoU)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Laser scanning, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4.39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4.26</span></td><td class="num">−0.13</td><td class="num">0.9925</td></tr>
+        <tr><th scope="row">Laser scanning, 10&nbsp;m</th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5.38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4.07</span></td><td class="num">−1.31</td><td class="num">0.9918</td></tr>
+        <tr><th scope="row">SRTM radar, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10.07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10.21</span></td><td class="num">+0.14</td><td class="num">0.9824</td></tr>
+        <tr><th scope="row">ASTER stereo, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14.53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12.79</span></td><td class="num">−1.73</td><td class="num">0.9764</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>SRTM shows why total area is a poor test. Its area is only 0.14&nbsp;km² off, as good as laser scanning, yet about 20&nbsp;km² lie on the wrong side of the boundary. The two errors cancel out in the sum.</p>
+  <p>The sensor decides the quality. A finer grid does not help: going from 30&nbsp;m to 10&nbsp;m cells made the boundary longer and more detailed, but no closer to the official one.</p>
+  <figure class="mid">
+    <img src="assets/nagold-dem-comparison.jpg" width="1284" height="1829" loading="lazy" alt="Overview of the Nagold catchment with four enlarged sections where the boundaries separate">
+    <figcaption>All four boundaries and the official one (dark blue). The enlargements show the outlet in Pforzheim, a quarry on the eastern divide, a forested ridge in the west and a settled area in the southeast. Map: Okan Turhan. Imagery: Microsoft, Vantor.</figcaption>
+  </figure>
+
+  <h2>Metadata that stays correct</h2>
+  <p>INSPIRE metadata is often written by hand after the work is done. Here every required element is a column, and the ISO 19139 record is the result of a query. The first validation round found five errors. I corrected the content in the database and the export query, so every later export is correct too. In the second round both records I tested, elevation and monitoring stations, passed all 39 tests.</p>
+  <p>The work covers data and metadata. Publishing them as web services would be the next step, and the tables already carry the identifiers it needs.</p>
+
+  <h2>What the checks caught</h2>
+  <p>After every import, 74 checks run against the database. Sixty give a verdict, and all of them pass. Fourteen report a figure that deserves attention. These showed, for example, that half of the groundwater quality values lie below a detection limit, and that the rain data contains three readings of 99 to 101&nbsp;mm in thirty minutes, which cannot be right. Such values stay in the database as delivered and are left out of calculations by a visible filter.</p>
+
+  <h2>Tools</h2>
+  <p>PostgreSQL 17, PostGIS, PostGIS Raster, TimescaleDB, SQL, GDAL, ArcGIS Pro with ModelBuilder, QGIS, INSPIRE Reference Validator.</p>
+
+  <h2>Data sources</h2>
+  <ul class="sources">
+    <li>Terrain model and roads: Datenquelle: LGL, <a href="https://www.lgl-bw.de">www.lgl-bw.de</a>, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a></li>
+    <li>Catchment boundaries, rivers and stations: LUBW Landesanstalt für Umwelt Baden-Württemberg, environmental information system (UIS)</li>
+    <li>Precipitation: Deutscher Wetterdienst (DWD), distributed by LUBW</li>
+    <li>SRTM GL1: NASA and USGS, through OpenTopography. ASTER GDEM V3: NASA and METI</li>
+  </ul>
+
+  <div class="next"><a href="index.html#projects">All projects</a><a href="pollution-loads.html">Next: Tracing pollution loads through a river basin</a></div>
+</div>
+</main>
+</body>
+</html>

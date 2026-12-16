@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okan Turhan, GIS & Geodata Engineer</title>
+<meta name="description" content="Portfolio of Okan Turhan, GIS and geodata engineer: spatial databases, geospatial web applications, terrain and water data.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+<header class="site-head wrap">
+  <a href="index.html">Okan Turhan</a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero wrap">
+  <div>
+    <h1>Okan Turhan</h1>
+    <p class="role">GIS & Geodata Engineer</p>
+    <p class="intro">I build spatial databases, web applications and maps for terrain and water data. I hold an M.Sc. in Remote Sensing and Geoinformatics from the Karlsruhe Institute of Technology (KIT) and worked for ten years on river basin and dam projects in Turkey.</p>
+    <ul class="links">
+      <li><a href="mailto:turhan.o.1989@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/okan-turhan-49aaa354/">LinkedIn</a></li>
+      <li><a href="https://github.com/okan-turhan-89">GitHub</a></li>
+    </ul>
+  </div>
+  <figure class="terrain">
+    <canvas id="terrain" tabindex="0" role="img" aria-label="Synthetic terrain with streams. Click a stream or use the arrow keys to move the outlet; the page outlines its catchment."></canvas>
+    <figcaption>
+      <output id="terrain-result" aria-live="polite"></output>
+      Click a stream to place an outlet. The page outlines the land that drains to it, using the same steps as my master's thesis: fill sinks, D8 flow direction, flow accumulation, watershed. The terrain is synthetic.
+    </figcaption>
+  </figure>
+</div>
+
+<section class="band tint" id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+
+    <article class="project lead">
+      <figure>
+        <a href="water-monitoring.html"><img src="assets/nagold-boundaries-detail.jpg" width="586" height="656" alt="Aerial image of fields and a town with five catchment boundaries that follow different lines"></a>
+        <ul class="key">
+          <li><i style="--c:#1255cc"></i>Official boundary</li>
+          <li><i style="--c:#f5e51b"></i>Laser scanning, 30&nbsp;m</li>
+          <li><i style="--c:#f05a1e"></i>Laser scanning, 10&nbsp;m</li>
+          <li><i style="--c:#6fb0f5"></i>SRTM</li>
+          <li><i style="--c:#45d81f"></i>ASTER</li>
+        </ul>
+        <p class="credit">One section of the divide, drawn from four elevation models. Imagery: Microsoft, Vantor.</p>
+      </figure>
+      <div>
+        <h3><a href="water-monitoring.html">Water monitoring in one spatial database</a></h3>
+        <p class="where">Master's thesis, KIT, 2026, grade 1.0</p>
+        <p>Water authorities usually keep maps in one system and sensor series in another. I put both into a single PostgreSQL database with PostGIS and TimescaleDB and tested it on the Nagold catchment in the Black Forest.</p>
+        <p>It holds about 1.5 million observations from 1941 to 2026. A question that combines an area and a period is one SQL statement. I also compared four elevation models against the official catchment boundary and found that the sensor matters more than the cell size.</p>
+        <p class="more"><a href="water-monitoring.html">See the database and the results</a></p>
+      </div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>HöheBW, elevation data on request</h3>
+        <p class="where">State Office for Geoinformation and Land Development Baden-Württemberg (LGL), 2025 to 2026</p>
+        <p>I designed and built HöheBW, a full-stack web application for the elevation data of the state of Baden-Württemberg. Users choose an area and a time period and export what they need.</p>
+        <p>In the same unit I classified airborne LiDAR point clouds with machine learning.</p>
+        <p>The code belongs to the agency and is not public. I am happy to explain the architecture in a conversation.</p>
+      </div>
+      <ol class="flow">
+        <li><strong>Choose an area and a period</strong>Map interface in JavaScript with Leaflet</li>
+        <li><strong>Find the matching data</strong>Python and Flask on a multi-temporal PostgreSQL/PostGIS database</li>
+        <li><strong>Export</strong>Tiled GeoTIFF rasters or point clouds</li>
+      </ol>
+    </article>
+
+    <article class="project">
+      <figure>
+        <a href="pollution-loads.html"><img src="assets/guzelhisar-sources.jpg" width="1266" height="966" loading="lazy" alt="Map of the Güzelhisar basin with sub-basins, streams, the dam and the pollution sources"></a>
+        <p class="credit">Pollution sources and monitoring sub-basins in the Güzelhisar basin. Map: Okan Turhan.</p>
+      </figure>
+      <div>
+        <h3><a href="pollution-loads.html">Tracing pollution loads through a river basin</a></h3>
+        <p class="where">Master's thesis, Dokuz Eylül University, Izmir, 2023</p>
+        <p>Basin plans often report diffuse pollution as one number per sub-basin, which does not show where to act. I calculated it for every hectare of a 631&nbsp;km² basin on the Aegean coast and followed each load downstream to the sea.</p>
+        <p class="more"><a href="pollution-loads.html">See the method and the maps</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Skills and where I used them</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Skills by project">
+      <table class="matrix">
+        <thead><tr><th scope="col"><span class="sr">Skill</span></th><th scope="col">Water database</th><th scope="col">HöheBW and LiDAR</th><th scope="col">Pollution loads</th><th scope="col">Basin plans</th></tr></thead>
+        <tbody>
+          <!-- rows are written as: skill, then one cell per project -->
+          <tr><th scope="row">PostgreSQL, PostGIS, SQL</th><td><span class="yes"></span><span class="sr">yes</span></td><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td></tr>
+          <tr><th scope="row">TimescaleDB, time series</th><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">Python (Flask, GeoPandas, Rasterio)</th><td></td><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td></tr>
+          <tr><th scope="row">JavaScript, Leaflet</th><td></td><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td></tr>
+          <tr><th scope="row">ArcGIS, ModelBuilder</th><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td><span class="yes"></span><span class="sr">yes</span></td><td></td></tr>
+          <tr><th scope="row">QGIS, GDAL</th><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">Terrain and catchment analysis</th><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td><span class="yes"></span><span class="sr">yes</span></td><td></td></tr>
+          <tr><th scope="row">LiDAR point clouds, machine learning</th><td></td><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td></tr>
+          <tr><th scope="row">INSPIRE, ISO metadata</th><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">EU Water Framework Directive</th><td><span class="yes"></span><span class="sr">yes</span></td><td></td><td><span class="yes"></span><span class="sr">yes</span></td><td><span class="yes"></span><span class="sr">yes</span></td></tr>
+          <tr><th scope="row">Hydrogeology, field data, reporting</th><td></td><td></td><td></td><td><span class="yes"></span><span class="sr">yes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <dl class="jobs">
+      <div><dt>2025 to 2026</dt><dd><strong>Working student, geoinformation</strong>State Office for Geoinformation and Land Development Baden-Württemberg (LGL), Karlsruhe. Remote sensing unit: HöheBW web application and LiDAR classification.</dd></div>
+      <div><dt>2018 to 2022</dt><dd><strong>Senior Engineer and GIS Specialist</strong>Mavi Nokta Groundwater Engineering, Turkey. Groundwater studies, databases and maps for river basin management plans in four of the country's 26 river basins, including Marmara with the Istanbul metropolitan area.</dd></div>
+      <div><dt>2012 to 2018</dt><dd><strong>Database Geologist</strong>Alfar Project, Turkey. Geological exploration, mapping and databases for more than 30 dam, pond and irrigation projects. Led teams of about six people.</dd></div>
+    </dl>
+    <h2>Education</h2>
+    <dl class="jobs">
+      <div><dt>2026</dt><dd><strong>M.Sc. Remote Sensing and Geoinformatics</strong>Karlsruhe Institute of Technology (KIT)</dd></div>
+      <div><dt>2023</dt><dd><strong>M.Sc. Geographical Information Systems</strong>Dokuz Eylül University, Izmir</dd></div>
+      <div><dt>2012</dt><dd><strong>B.Sc. Geological Engineering</strong>Dokuz Eylül University, Izmir. Recognized in Germany, entitled to use the professional title Ingenieur.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot wrap" id="contact">
+  <h2>Contact</h2>
+  <p class="contact">I live in Saarbrücken, Germany, and I am looking for a position in GIS or geodata engineering. Write to me at <a href="mailto:turhan.o.1989@gmail.com">turhan.o.1989@gmail.com</a> or on <a href="https://www.linkedin.com/in/okan-turhan-49aaa354/">LinkedIn</a>.</p>
+  <p class="small">© 2026 Okan Turhan. This site sets no cookies and loads nothing from other servers.</p>
+</footer>
+<script src="terrain-data.js"></script>
+<script src="terrain.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracing pollution loads through a river basin, Okan Turhan</title>
+<meta name="description" content="Master's thesis at Dokuz Eylül University: point and diffuse pollution loads calculated per hectare and routed downstream with weighted flow accumulation.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head wrap">
+  <a href="index.html">Okan Turhan</a>
+  <nav aria-label="Main">
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#experience">Experience</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<div class="page-head">
+  <h1>Tracing pollution loads through a river basin</h1>
+  <p class="role">A GIS method that shows where nutrients and wastewater enter a basin, which way they travel and how much arrives downstream.</p>
+  <p class="where">Master's thesis, Dokuz Eylül University, Izmir, June 2023</p>
+</div>
+
+<div class="article">
+  <dl class="facts">
+    <div><dt>basin area, north of Izmir</dt><dd>631&nbsp;km²</dd></div>
+    <div><dt>cell size, so one value per hectare</dt><dd>100&nbsp;m</dd></div>
+    <div><dt>parameters: nitrogen, phosphorus, COD, suspended solids</dt><dd>4</dd></div>
+    <div><dt>land use classes, each with its own load layers</dt><dd>19</dd></div>
+  </dl>
+
+  <h2>The problem</h2>
+  <p>A treatment plant has an address. Fertilizer and runoff do not. Basin plans therefore often report diffuse pollution as one figure per sub-basin, which is too coarse to decide where a measure should go.</p>
+  <p>I worked on the Güzelhisar basin, where a reservoir, 55 villages, an industrial zone and farmland share one river that flows into the Aegean Sea.</p>
+
+  <figure>
+    <img src="assets/guzelhisar-sources.jpg" width="1266" height="966" alt="Map of the Güzelhisar basin with six colored sub-basins, the stream network, the reservoir and the point sources">
+    <ul class="key">
+      <li><i class="dot" style="--c:#e0201b"></i>Industrial discharge</li>
+      <li><i class="dot" style="--c:#c06be0"></i>Wastewater treatment plant</li>
+      <li><i class="dot" style="--c:#c98a66"></i>Direct urban discharge</li>
+      <li><i class="dot" style="--c:#1d7a14"></i>Septic tanks</li>
+      <li><i style="--c:#2b74f0"></i>Stream</li>
+    </ul>
+    <figcaption>Point sources in the basin. The colored areas are the sub-basins upstream of each water quality monitoring point. Map: Okan Turhan, 2022.</figcaption>
+  </figure>
+
+  <h2>The method</h2>
+  <p>Flow accumulation normally counts how many cells drain through a point. If each cell carries a pollution load instead of the value one, the same tool adds up the load along the river.</p>
+  <ol>
+    <li>Prepare the elevation model: fill sinks and calculate the flow direction of every cell.</li>
+    <li>Estimate the yearly load of each source, from population and wastewater flow for point sources and from land use class for diffuse sources.</li>
+    <li>Turn every source and parameter into a raster that lines up with the elevation model, 54 layers in total.</li>
+    <li>Run flow accumulation with each layer as the weight, then add the layers of one parameter.</li>
+  </ol>
+  <p>All steps are ModelBuilder tools in ArcGIS, so new field data can be processed again with one run.</p>
+
+  <h2>What it shows</h2>
+  <p>The map follows nitrogen from land use. Each cell holds the load that passes through it, so the river stands out as the line where the small contributions of thousands of hectares meet. At the river mouth they add up to about 338 tons per year.</p>
+  <figure>
+    <img src="assets/guzelhisar-nitrogen.jpg" width="1255" height="958" loading="lazy" alt="Map of accumulated nitrogen load from land use; the main river stands out in green, yellow and red toward the sea">
+    <ul class="key">
+      <li><i class="area" style="--c:#4dbfec"></i>up to 66&nbsp;t</li>
+      <li><i class="area" style="--c:#86fb4e"></i>66 to 138&nbsp;t</li>
+      <li><i class="area" style="--c:#fdfb54"></i>138 to 262&nbsp;t</li>
+      <li><i class="area" style="--c:#fb4d4d"></i>262 to 338&nbsp;t</li>
+      <li><i class="area" style="--c:#ffffff"></i>no upstream load</li>
+    </ul>
+    <figcaption>Nitrogen from land use in tons per year, accumulated along the flow paths. Map: Okan Turhan, 2022. Land use: CORINE Land Cover 2018, Copernicus.</figcaption>
+  </figure>
+  <p>The loads are estimates based on unit values, and the reservoir is treated as a flowing river. Measured wastewater volumes would make them more precise, and the model accepts them without changes.</p>
+
+  <h2>Tools and data</h2>
+  <p>ArcGIS with Spatial Analyst and ModelBuilder, ASTER GDEM V3, CORINE Land Cover 2018, population statistics of the Turkish Statistical Institute. Field data were collected for the North Aegean River Basin Management Plan.</p>
+
+  <div class="next"><a href="index.html#projects">All projects</a><a href="water-monitoring.html">Next: Water monitoring in one spatial database</a></div>
+</div>
+</main>
+</body>
+</html>
