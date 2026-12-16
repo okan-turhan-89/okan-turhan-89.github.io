@@ -45,16 +45,13 @@
     <h2>Projects</h2>
 
     <article class="project lead">
-      <figure>
-        <a href="water-monitoring.html"><img src="assets/nagold-boundaries-detail.jpg" width="586" height="656" alt="Aerial image of fields and a town with five catchment boundaries that follow different lines"></a>
-        <ul class="key">
-          <li><i style="--c:#1255cc"></i>Official boundary</li>
-          <li><i style="--c:#f5e51b"></i>Laser scanning, 30&nbsp;m</li>
-          <li><i style="--c:#f05a1e"></i>Laser scanning, 10&nbsp;m</li>
-          <li><i style="--c:#6fb0f5"></i>SRTM</li>
-          <li><i style="--c:#45d81f"></i>ASTER</li>
-        </ul>
-        <p class="credit">One section of the divide, drawn from four elevation models. Imagery: Microsoft, Vantor.</p>
+      <figure class="query-figure">
+        <div class="controls" role="group" aria-label="Arrangement">
+          <button type="button" data-mode="two" aria-pressed="true">Two systems</button>
+          <button type="button" data-mode="one" aria-pressed="false">One database</button>
+        </div>
+        <div class="stage"></div>
+        <figcaption><output></output>Schematic. The step counts come from the thesis.</figcaption>
       </figure>
       <div>
         <h3><a href="water-monitoring.html">Water monitoring in one spatial database</a></h3>
@@ -65,25 +62,47 @@
       </div>
     </article>
 
-    <article class="project">
+    <article class="project wide">
       <div>
         <h3>HöheBW, elevation data on request</h3>
         <p class="where">State Office for Geoinformation and Land Development Baden-Württemberg (LGL), 2025 to 2026</p>
         <p>I designed and built HöheBW, a full-stack web application for the elevation data of the state of Baden-Württemberg. Users choose an area and a time period and export what they need.</p>
-        <p>In the same unit I classified airborne LiDAR point clouds with machine learning.</p>
+      </div>
+      <div>
+        <p>The map interface is written in JavaScript with Leaflet. Behind it, Python and Flask work on a multi-temporal PostgreSQL/PostGIS database. In the same unit I classified airborne LiDAR point clouds with machine learning.</p>
         <p>The code belongs to the agency and is not public. I am happy to explain the architecture in a conversation.</p>
       </div>
-      <ol class="flow">
-        <li><strong>Choose an area and a period</strong>Map interface in JavaScript with Leaflet</li>
-        <li><strong>Find the matching data</strong>Python and Flask on a multi-temporal PostgreSQL/PostGIS database</li>
-        <li><strong>Export</strong>Tiled GeoTIFF rasters or point clouds</li>
-      </ol>
+      <figure class="tour" id="hoehebw">
+        <div class="stage"><img src="assets/hoehebw/zoom.webp" width="1920" height="993" loading="lazy" alt="HöheBW with a map of one-kilometer tiles and the panel for selection and download"></div>
+        <ol class="steps"></ol>
+        <div class="tour-foot">
+          <output aria-live="polite"></output>
+          <div class="controls">
+            <button type="button" data-play>Play</button>
+            <button type="button" data-clear hidden>Clear</button>
+            <button type="button" data-draw aria-pressed="false">Draw your own area</button>
+          </div>
+        </div>
+        <figcaption>Screens of the real application, shortened to the main steps. Pointer, outlines and tiles are drawn on top. Application: LGL Baden-Württemberg. Map: © basemap.de / BKG.</figcaption>
+      </figure>
     </article>
 
     <article class="project">
-      <figure>
-        <a href="pollution-loads.html"><img src="assets/guzelhisar-sources.jpg" width="1266" height="966" loading="lazy" alt="Map of the Güzelhisar basin with sub-basins, streams, the dam and the pollution sources"></a>
-        <p class="credit">Pollution sources and monitoring sub-basins in the Güzelhisar basin. Map: Okan Turhan.</p>
+      <figure class="terrain sources-figure">
+        <div class="controls" role="group" aria-label="Type of source">
+          <button type="button" data-kind="village" aria-pressed="true">Village, 1,000 people</button>
+          <button type="button" data-kind="field" aria-pressed="false">Farmland, 100 ha</button>
+          <button type="button" class="plain" data-clear>Clear</button>
+        </div>
+        <canvas id="sources" tabindex="0" role="img" aria-label="Synthetic river basin. Choose a source type, then click, or move with the arrow keys and press Enter, to place it. Dots show the load moving downstream."></canvas>
+        <figcaption>
+          <output id="sources-result" aria-live="polite"></output>
+          Place villages and farmland and watch the nitrogen travel to the outlet. The unit loads are those of the thesis, the terrain is synthetic.
+        </figcaption>
+        <ul class="key" aria-label="Nitrogen in the river, tons per year">
+          <li>Nitrogen in the river, t per year:</li>
+          <li><i style="--c:#f0c02e"></i>below 0.4</li><li><i style="--c:#ee8a1d"></i>0.4 to 1.5</li><li><i style="--c:#d9481c"></i>1.5 to 4</li><li><i style="--c:#a3122a"></i>above 4</li>
+        </ul>
       </figure>
       <div>
         <h3><a href="pollution-loads.html">Tracing pollution loads through a river basin</a></h3>
@@ -145,5 +164,7 @@
 </footer>
 <script src="terrain-data.js"></script>
 <script src="terrain.js"></script>
+<script src="figures.js"></script>
+<script src="hoehebw.js"></script>
 </body>
 </html>

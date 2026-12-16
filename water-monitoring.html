@@ -56,16 +56,22 @@
 
   <h2>The database</h2>
   <p>One PostgreSQL instance carries five schemas. The same five names are used for the folders in which the data is prepared, so a file and a table with the same content are easy to match.</p>
-  <div class="schemas">
-    <section><code>rs</code><p>Elevation models: SRTM, ASTER and the state laser scanning model at 1, 10 and 30&nbsp;m</p></section>
-    <section><code>base</code><p>Boundaries, rivers, stations, land cover, geology, population, roads</p></section>
-    <section><code>insitu</code><p>Rain, discharge, groundwater and temperature in one TimescaleDB hypertable</p></section>
-    <section class="wide derived"><code>analysis</code><p>Everything that can be calculated again: flow grids, outlets, catchments, daily averages. Each result records the settings that produced it.</p></section>
-    <section class="wide meta"><code>metadata</code><p>Code lists, parameter versions, lineage and INSPIRE records for the other four</p></section>
-  </div>
+  <figure class="schema-figure">
+    <div id="schema"></div>
+    <figcaption id="schema-info" aria-live="polite"></figcaption>
+    <p class="credit">Select a table to see what it holds. Linked tables are outlined in ochre. The main tables of the thesis database are shown. The <code>base</code> schema also holds rivers, land cover, geology, population and roads.</p>
+  </figure>
   <p>One rule decided the table design: a difference in what is described gets its own table, a difference in when or how it was described gets a column. Two land cover surveys share a table. So do four versions of the same catchment, one per elevation model.</p>
 
   <h2>One question, one statement</h2>
+  <figure class="query-figure">
+    <div class="controls" role="group" aria-label="Arrangement">
+      <button type="button" data-mode="two" aria-pressed="true">Two systems</button>
+      <button type="button" data-mode="one" aria-pressed="false">One database</button>
+    </div>
+    <div class="stage"></div>
+    <figcaption><output></output>Schematic. The step counts come from the thesis.</figcaption>
+  </figure>
   <p>Because TimescaleDB runs inside PostgreSQL, a catchment polygon and a sensor series can be joined like any two tables. This is the seasonal discharge of a catchment:</p>
 <pre><code>SELECT date_part('month', o.observed_at) AS month,
        avg(o.value)                      AS mean_discharge
@@ -120,5 +126,6 @@ ORDER  BY month;</code></pre>
   <div class="next"><a href="index.html#projects">All projects</a><a href="pollution-loads.html">Next: Tracing pollution loads through a river basin</a></div>
 </div>
 </main>
+<script src="figures.js"></script>
 </body>
 </html>

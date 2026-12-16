@@ -57,9 +57,25 @@
     <li>Turn every source and parameter into a raster that lines up with the elevation model, 54 layers in total.</li>
     <li>Run flow accumulation with each layer as the weight, then add the layers of one parameter.</li>
   </ol>
+  <figure class="terrain sources-figure">
+    <div class="controls" role="group" aria-label="Type of source">
+      <button type="button" data-kind="village" aria-pressed="true">Village, 1,000 people</button>
+      <button type="button" data-kind="field" aria-pressed="false">Farmland, 100 ha</button>
+      <button type="button" class="plain" data-clear>Clear</button>
+    </div>
+    <canvas id="sources" tabindex="0" role="img" aria-label="Synthetic river basin. Choose a source type, then click, or move with the arrow keys and press Enter, to place it. Dots show the load moving downstream."></canvas>
+    <figcaption>
+      <output id="sources-result" aria-live="polite"></output>
+      The basin outline, the stream network and the routing are calculated in your browser with the same steps. Unit loads from the thesis: 5 g nitrogen per person and day, 9.5 kg per hectare of farmland and year. The terrain is synthetic.
+    </figcaption>
+    <ul class="key" aria-label="Nitrogen in the river, tons per year">
+      <li>Nitrogen in the river, t per year:</li>
+      <li><i style="--c:#f0c02e"></i>below 0.4</li><li><i style="--c:#ee8a1d"></i>0.4 to 1.5</li><li><i style="--c:#d9481c"></i>1.5 to 4</li><li><i style="--c:#a3122a"></i>above 4</li>
+    </ul>
+  </figure>
   <p>All steps are ModelBuilder tools in ArcGIS, so new field data can be processed again with one run.</p>
 
-  <h2>What it shows</h2>
+  <h2>The real basin</h2>
   <p>The map follows nitrogen from land use. Each cell holds the load that passes through it, so the river stands out as the line where the small contributions of thousands of hectares meet. At the river mouth they add up to about 338 tons per year.</p>
   <figure>
     <img src="assets/guzelhisar-nitrogen.jpg" width="1255" height="958" loading="lazy" alt="Map of accumulated nitrogen load from land use; the main river stands out in green, yellow and red toward the sea">
@@ -80,5 +96,7 @@
   <div class="next"><a href="index.html#projects">All projects</a><a href="water-monitoring.html">Next: Water monitoring in one spatial database</a></div>
 </div>
 </main>
+<script src="terrain-data.js"></script>
+<script src="terrain.js"></script>
 </body>
 </html>
