@@ -9,9 +9,9 @@
   "use strict";
   var box = document.getElementById("model");
   if (!box || !window.TERRAIN) return;
-  var DE = document.documentElement.lang.slice(0, 2) === "de";
-  function L(en, de) { return DE ? de : en; }
-  function num(v, d) { return v.toLocaleString(DE ? "de-DE" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  var DE = document.documentElement.lang.slice(0, 2) === "de", TEXTS = window.TEXTS;
+  function L(en, de) { return DE ? de : TEXTS ? TEXTS[en] || (/^[\d.,\s]+$/.test(en) ? de : en) : en; }   // Turkish texts come from tr/texts.js
+  function num(v, d) { return v.toLocaleString(DE ? "de-DE" : TEXTS ? "tr-TR" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
   /* ---------- Analysis ---------- */
 
@@ -303,7 +303,7 @@
     if (s.names) {
       var sx = s.w / s.n, sy = s.h / span; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
       [[1, 0.3, 7.4], [3, 0.52, 5.4], [2, 0.16, 5.2], [0, 0.62, 7.4], [4, 0.84, 5]].forEach(function (d) {
-        var name = DE ? ROCK[d[0]].de : ROCK[d[0]].en; g.font = "600 " + Math.round(d[2] * sy) + "px Barlow, sans-serif"; var wide = g.measureText(name).width / sx, best = null;
+        var name = L(ROCK[d[0]].en, ROCK[d[0]].de); g.font = "600 " + Math.round(d[2] * sy) + "px Barlow, sans-serif"; var wide = g.measureText(name).width / sx, best = null;
         for (var u = wide / 2 + 6; u < s.n - wide / 2 - 6; u += 3) {   // the widest place of the layer near the wanted position
           var top = 1e9, low = -1e9;
           for (var a = -wide / 2; a <= wide / 2; a += 4) { var q = s.at(u + a), cell = Math.round(q[1]) * W + Math.round(q[0]), bb = foldX(q[0]) + foldZ(q[1]) + (fault(q[0], -14, q[1]) > 0 ? 9 : 0); top = Math.min(top, high(cell) - 2.5, d[0] === 5 ? 1e9 : LIMIT[d[0]] + bb); low = Math.max(low, FLOOR + 1.5, d[0] ? LIMIT[d[0] - 1] + bb : -1e9); }
@@ -627,13 +627,13 @@
 
   /* ---------- Panel: text that types itself, charts that draw themselves ---------- */
 
-  var NS = "http://www.w3.org/2000/svg", panel = box.querySelector(".panel"), profile = document.getElementById("profile"), typed = [];
+  var NS = "http://www.w3.org/2000/svg", panel = box.querySelector(".panel"), typed = [];
   function el(name, attrs, parent, text) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function div(cls, parent, tagName) { var e = document.createElement(tagName || "div"); if (cls) e.className = cls; parent.appendChild(e); return e; }
-  var left = div("p-text", panel), right = div("p-charts", panel);
+  var colA = div("p-col", panel), colB = div("p-col", panel), left = div("p-text", colA), right = div("p-charts", colA);
   var pArea = div("p-area", left, "p"), pRows = [0, 1, 2].map(function () { return div("p-row", left, "p"); }), pHead = div("p-head", right, "p"), pSrc = [0, 1, 2].map(function (i) { return div("p-row p-src s" + i, right, "p"); });
-  var fHead = div("p-head wide", panel, "p"), fSvg = el("svg", { viewBox: "0 0 330 96", class: "wide" }, panel);
-  var gHead = div("p-head", profile, "p"), plot = div("plot", profile), gCan = div("", plot, "canvas"), gSvg = el("svg", { "aria-hidden": "true" }, plot), key = div("rocks", profile, "ul"), note = div("scale", profile, "p");
+  var fHead = div("p-head", colB, "p"), fSvg = el("svg", { viewBox: "0 0 372 82" }, colB);
+  var gHead = div("p-head", colB, "p"), plot = div("plot", colB), gCan = div("", plot, "canvas"), gSvg = el("svg", {}, plot), key = div("rocks", colB, "ul");
   function type(e, text, at, value) { var a = div("", e, "span"), b = value ? div("v", e, "span") : null; typed.push([a, text, at, b, value || ""]); }
   function typing() {                                     // 42 characters per second, with a cursor
     typed.forEach(function (q) {
@@ -643,7 +643,7 @@
     });
   }
   function nice(v) { var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
-  var X0 = 24, X1 = 322, Y0 = 56, Y1 = 8, tip = {}, rocks = null;
+  var X0 = 24, X1 = 368, Y0 = 44, Y1 = 5, tip = {}, rocks = null;
   function tons(kg) { return kg < 100 ? num(kg, 0) + " kg" : num(kg / 1000, 1) + " t"; }
   function report() {
     typed = []; [pArea, fHead, pHead, gHead].concat(pRows, pSrc).forEach(function (e) { e.textContent = ""; e.classList.remove("on"); });
@@ -653,18 +653,18 @@
     type(pSrc[0], L("Farmland ", "Ackerland ") + num(now.farm * CELL * CELL / 1e4, 0) + " ha ", AT.farm + 0.5, tons(now.farm * FARM));
     if (now.villages.length) type(pSrc[1], now.villages.length + (now.villages.length === 1 ? L(" village ", " Dorf ") : L(" villages ", " Dörfer ")), AT.village, tons(now.people * PERSON));
     if (now.plants.length) type(pSrc[2], now.plants.length + (now.plants.length === 1 ? L(" factory ", " Fabrik ") : L(" factories ", " Fabriken ")), AT.plant, now.plants.length ? L("n/a", "k. A.") : "");
-    type(fHead, L("Flow at the outlet in m³/s, hours after the rain begins", "Abfluss am Auslass in m³/s, Stunden nach Regenbeginn"), 1.5); type(gHead, L("Geological section along the longest flow path, from the divide (A) to the outlet (B)", "Geologischer Schnitt entlang des längsten Fließwegs, von der Wasserscheide (A) zum Auslass (B)"), 1.8);
+    type(fHead, L("Flow at the outlet in m³/s, hours after the rain begins", "Abfluss am Auslass in m³/s, Stunden nach Regenbeginn"), 1.5); type(gHead, L("Geological section along the flow path, m above sea level", "Geologischer Schnitt am Fließweg, Meter über dem Meer"), 1.8);
     // Flow, and below it the time in which water from each source passes the outlet
     var s = fSvg, top = nice(now.peak * 1.02), T = Math.max(2, Math.ceil(now.end * 2) / 2), step = T > 5 ? 2 : 1, d = "", i; s.textContent = "";
     function X(t) { return X0 + (X1 - X0) * t / T; }
     [0, top / 2, top].forEach(function (v) { var y = Y0 + (Y1 - Y0) * v / top; el("line", { x1: X0, x2: X1, y1: y, y2: y, class: v ? "grid" : "axis" }, s); if (v !== top / 2) el("text", { x: X0 - 5, y: y + 3.5, class: "end" }, s, num(v, v % 1 ? 1 : 0)); });
-    for (i = 0; i <= T + 1e-6; i += step) { el("line", { x1: X(i), x2: X(i), y1: Y0, y2: Y0 + 4, class: "axis" }, s); el("text", { x: X(i), y: 94, class: i > T * 0.97 ? "end" : "mid" }, s, num(i, 0)); }
+    for (i = 0; i <= T + 1e-6; i += step) { el("line", { x1: X(i), x2: X(i), y1: Y0, y2: Y0 + 4, class: "axis" }, s); el("text", { x: X(i), y: 81, class: i > T * 0.97 ? "end" : "mid" }, s, num(i, 0)); }
     for (i = 0; i < now.q.length && i * now.dt <= T; i++) d += (i ? "L" : "M") + X(i * now.dt).toFixed(1) + " " + (Y0 + (Y1 - Y0) * now.q[i] / top).toFixed(1);
-    var id = el("clipPath", { id: "storm-clip" }, s); tip.clip = el("rect", { x: 0, y: 0, width: 0, height: 96 }, id);
+    var id = el("clipPath", { id: "storm-clip" }, s); tip.clip = el("rect", { x: 0, y: 0, width: 0, height: 88 }, id);
     tip.ghost = el("path", { d: d, class: "ghost", pathLength: 1 }, s);
-    now.windows.forEach(function (w, j) { if (w) el("line", { x1: X(Math.min(T, w[0])), x2: X(Math.min(T, w[1])), y1: 66 + j * 7, y2: 66 + j * 7, class: "win", stroke: css(KIND[j]), opacity: 0.28 }, s); });
+    now.windows.forEach(function (w, j) { if (w) el("line", { x1: X(Math.min(T, w[0])), x2: X(Math.min(T, w[1])), y1: 52 + j * 6, y2: 52 + j * 6, class: "win", stroke: css(KIND[j]), opacity: 0.28 }, s); });
     var g = el("g", { "clip-path": "url(#storm-clip)" }, s); el("path", { d: d + "L" + X(now.q.length * now.dt) + " " + Y0 + "L" + X0 + " " + Y0 + "Z", class: "fill" }, g); el("path", { d: d, class: "line" }, g);
-    now.windows.forEach(function (w, j) { if (w) el("line", { x1: X(Math.min(T, w[0])), x2: X(Math.min(T, w[1])), y1: 66 + j * 7, y2: 66 + j * 7, class: "win", stroke: css(KIND[j]) }, g); });
+    now.windows.forEach(function (w, j) { if (w) el("line", { x1: X(Math.min(T, w[0])), x2: X(Math.min(T, w[1])), y1: 52 + j * 6, y2: 52 + j * 6, class: "win", stroke: css(KIND[j]) }, g); });
     tip.q = el("circle", { r: 3.4, class: "dot" }, s); tip.T = T; tip.top = top; tip.X = X; rocks = null;
     var n = now.farm * FARM / 1000 + now.people * PERSON / 1000;
     say.textContent = L("Catchment of ", "Einzugsgebiet von ") + num(now.area, 2) + L(" square kilometers. Nitrogen from farmland and villages upstream: ", " Quadratkilometern. Stickstoff aus Ackerland und Dörfern oberhalb: ") + num(n, 1) + L(" tons per year.", " Tonnen pro Jahr.");
@@ -676,7 +676,7 @@
   function swatch(l) { var c = document.createElement("canvas"), g, im; c.width = 60; c.height = 32; g = c.getContext("2d"); im = g.createImageData(60, 32); for (var y = 0; y < 32; y++) for (var x = 0; x < 60; x++) { var m = sign(l, x * 0.42, (32 - y) * 0.42 + (l ? LIMIT[l - 1] : -60)), o = 4 * (y * 60 + x); for (var i = 0; i < 3; i++) im.data[o + i] = ROCK[l].c[i] * m; im.data[o + 3] = 255; } g.putImageData(im, 0, 0); return c; }
   function build2(w, h, r) {
     var L0 = now.line, K = now.path * 1000, c = document.createElement("canvas"); c.width = w * r; c.height = h * r;
-    var g = c.getContext("2d"), im = g.createImageData(c.width, c.height), span = Math.max(220, (now.top - now.low) * 0.9), step = nice((now.top - now.low + span) / 4.5), m0 = now.low - span, m1 = now.top + (now.top - m0) * 0.1;   // meters
+    var g = c.getContext("2d"), im = g.createImageData(c.width, c.height), span = Math.max(220, (now.top - now.low) * 0.9), step = nice((now.top - now.low + span) / 3.4), m0 = now.low - span, m1 = now.top + (now.top - m0) * 0.1;   // meters
     var surf = [], table = [], sky = new Float32Array(c.width), used = {}, k = 0, ref = 0, i, px, py;
     for (i = 0; i < L0.length; i++) if (acc[L0[i]] >= STREAM) { ref = i; break; }
     now.cells.forEach(function (q) { var x = Math.round((1 - now.d[q] / K) * (c.width - 1)); if (x >= 0) sky[x] = Math.max(sky[x], dem[q]); });
@@ -705,24 +705,23 @@
     if (now.farm) { var fs = now.cells.filter(function (q) { return field[q]; }); for (i = 0; i < 6; i++) joins.push([join(fs[Math.floor(fs.length * (i + 0.5) / 6)]), 0]); }
     return { w: w, h: h, r: r, c: c, surf: surf, table: table, joins: joins, m0: m0, m1: m1, step: step, used: used, wells: now.wells.map(function (v) { return 1 - now.d[v.r] / K; }), km: now.path };
   }
-  var ML = 46, MB = 22, MT = 4;
+  var ML = 25, MB = 15, MT = 3;
   function frameOf(R) {                                   // axes, grid and names around the rock
-    var s = gSvg, w = ML + R.w + 2, h = MT + R.h + MB, v, km = R.km > 12 ? 2 : R.km > 4 ? 1 : 0.5, over = (R.h / (R.m1 - R.m0)) / (R.w / (R.km * 1000)); s.textContent = ""; s.setAttribute("viewBox", "0 0 " + w + " " + h);
+    var s = gSvg, w = ML + R.w + 2, h = MT + R.h + MB, v, km = nice(R.km / 5), over = (R.h / (R.m1 - R.m0)) / (R.w / (R.km * 1000)); s.textContent = ""; s.setAttribute("viewBox", "0 0 " + w + " " + h);
     function Y(m) { return MT + (R.m1 - m) / (R.m1 - R.m0) * R.h; }
-    for (v = Math.ceil(R.m0 / R.step) * R.step; v <= R.m1; v += R.step) { el("line", { x1: ML - 5, x2: ML, y1: Y(v), y2: Y(v), class: "axis" }, s); el("text", { x: ML - 8, y: Y(v) + 4, class: "end" }, s, num(Math.abs(v) < 1 ? 0 : v, 0)); }
+    for (v = Math.ceil(R.m0 / R.step) * R.step; v <= R.m1; v += R.step) { el("line", { x1: ML - 3, x2: ML, y1: Y(v), y2: Y(v), class: "axis" }, s); el("text", { x: ML - 5, y: Y(v) + 3.5, class: "end" }, s, num(Math.abs(v) < 1 ? 0 : v, 0)); }
     el("path", { d: "M" + ML + " " + MT + "V" + (MT + R.h) + "H" + (ML + R.w), class: "axis frame" }, s);
-    for (v = 0; v <= R.km + 1e-6; v += km) { var x = ML + R.w * v / R.km; el("line", { x1: x, x2: x, y1: MT + R.h, y2: MT + R.h + 5, class: "axis" }, s); if (R.w * (R.km - v) / R.km > 46 || v === 0) el("text", { x: x, y: MT + R.h + 17, class: "mid" }, s, num(v, km < 1 ? 1 : 0)); }
-    el("text", { x: ML + R.w, y: MT + R.h + 17, class: "end" }, s, num(R.km, 1) + " km");
-    note.textContent = (L("Distance from the divide. Heights in meters above sea level. Vertical exaggeration ", "Entfernung von der Wasserscheide. Höhen in Metern über dem Meer. Überhöhung ") + num(over, 1) + (DE ? "-fach." : " times."));
-    [["A", 12, R.surf[Math.round(12 * R.r)]], ["B", R.w - 9, R.surf[R.surf.length - 4]]].forEach(function (q) { el("text", { x: ML + q[1], y: Y(q[2]) - 9, class: "mid end-name" }, s, q[0]); });
-    var i = Math.round(R.table.length * 0.07), tx = ML + i / R.r, ty = Y(R.table[i]); el("path", { d: "M" + (tx - 6) + " " + (ty - 10) + "H" + (tx + 6) + "L" + tx + " " + (ty - 1) + "Z", class: "level" }, s);
+    for (v = 0; v <= R.km + 1e-6; v += km) { var x = ML + R.w * v / R.km; el("line", { x1: x, x2: x, y1: MT + R.h, y2: MT + R.h + 3, class: "axis" }, s); if (R.w * (R.km - v) / R.km > 44 || v === 0) el("text", { x: x, y: MT + R.h + 13, class: "mid" }, s, num(v, km < 1 ? 1 : 0)); }
+    el("text", { x: ML + R.w, y: MT + R.h + 13, class: "end" }, s, num(R.km, 1) + " km");
+    el("text", { x: ML + R.w - 4, y: MT + R.h - 5, class: "end over" }, s, num(over, 1) + "×");
+    [["A", 9, R.surf[Math.round(9 * R.r)]], ["B", R.w - 7, R.surf[R.surf.length - 4]]].forEach(function (q) { el("text", { x: ML + q[1], y: Math.max(MT + 11, Y(q[2]) - 6), class: "mid end-name" }, s, q[0]); });
+    var i = Math.round(R.table.length * 0.12), tx = ML + i / R.r, ty = Y(R.table[i]); el("path", { d: "M" + (tx - 4) + " " + (ty - 7) + "H" + (tx + 4) + "L" + tx + " " + (ty - 1) + "Z", class: "level" }, s);
     key.textContent = "";
     function item(html, text) { var li = div("", key, "li"); if (typeof html === "string") li.innerHTML = html; else li.appendChild(html); li.appendChild(document.createTextNode(text)); }
-    [5, 4, 3, 2, 1, 0].forEach(function (l) { if (R.used[l]) item(swatch(l), DE ? ROCK[l].de : ROCK[l].en); });
-    item('<svg viewBox="0 0 30 16"><path d="M0 9H30" stroke="#0f5fae" stroke-width="2" stroke-dasharray="6 4"/><path d="M10 0H20L15 8Z" fill="#0f5fae"/></svg>', L("Groundwater table", "Grundwasserspiegel"));
+    [5, 4, 3, 2, 1, 0].forEach(function (l) { if (R.used[l]) item(swatch(l), l === 1 ? L("Lower sandst.", "Unterer Sandst.") : L(ROCK[l].en, ROCK[l].de).split(",")[0]); });
+    item('<svg viewBox="0 0 30 16"><path d="M0 9H30" stroke="#0f5fae" stroke-width="2" stroke-dasharray="6 4"/><path d="M10 0H20L15 8Z" fill="#0f5fae"/></svg>', L("Groundwater", "Grundwasser"));
     item('<svg viewBox="0 0 30 16"><path d="M10 16L20 0" stroke="#78141a" stroke-width="2.600"/></svg>', L("Fault", "Störung"));
-    item('<svg viewBox="0 0 30 16"><circle cx="5" cy="8" r="4.500" fill="' + css(KIND[0]) + '"/><circle cx="15" cy="8" r="4.500" fill="' + css(KIND[1]) + '"/><circle cx="25" cy="8" r="4.500" fill="' + css(KIND[2]) + '"/></svg>', L("Farmland, village, factory", "Ackerland, Dorf, Fabrik"));
-    item('<svg viewBox="0 0 30 16"><path d="M4 0V16M11 0V16" stroke="#1c6aa6" stroke-width="2"/><path d="M19 0V16M26 0V16" stroke="#c42024" stroke-width="2"/></svg>', L("Well, clean or polluted", "Brunnen, sauber oder belastet"));
+    item('<svg viewBox="0 0 30 16"><path d="M4 0V16M11 0V16" stroke="#1c6aa6" stroke-width="2"/><path d="M19 0V16M26 0V16" stroke="#c42024" stroke-width="2"/></svg>', L("Wells", "Brunnen"));
   }
   function section() {
     var r = Math.min(2, window.devicePixelRatio || 1), w = plot.clientWidth - ML - 2, h = plot.clientHeight - MB - MT; if (w < 60) return;
@@ -730,18 +729,18 @@
     var ctx = gCan.getContext("2d"), R = rocks, S = R.r, show = calm ? 1 : Math.max(0, Math.min(1, (age - 1.9) / 1.6)), PW = w * r, Y = function (v) { return (R.m1 - v) / (R.m1 - R.m0) * h * r; };
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, PW, h * r); gSvg.style.opacity = Math.min(1, show * 2); if (!show) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, PW * show, h * r); ctx.clip(); ctx.drawImage(R.c, 0, 0);
-    ctx.strokeStyle = "#0f5fae"; ctx.lineWidth = 1.4 * S; ctx.setLineDash([7 * S, 4.5 * S]); ctx.beginPath(); for (var i = 0; i < PW; i += 3) ctx.lineTo(i, Y(R.table[i])); ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle = "#2f4a22"; ctx.lineWidth = 2 * S; ctx.beginPath(); for (i = 0; i < PW; i += 2) ctx.lineTo(i, Y(R.surf[i])); ctx.stroke();
+    ctx.strokeStyle = "#0f5fae"; ctx.lineWidth = 1.2 * S; ctx.setLineDash([5 * S, 3 * S]); ctx.beginPath(); for (var i = 0; i < PW; i += 3) ctx.lineTo(i, Y(R.table[i])); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "#2f4a22"; ctx.lineWidth = 1.5 * S; ctx.beginPath(); for (i = 0; i < PW; i += 2) ctx.lineTo(i, Y(R.surf[i])); ctx.stroke();
     // Wells: casing down to the groundwater, screen in its lower half
     R.wells.forEach(function (u, n) {
-      var x = Math.min(0.985, u) * PW, j = Math.min(R.surf.length - 1, Math.floor(x)), a = Y(R.surf[j]) - 7 * S, b = Y(R.surf[j]) + h * r * 0.2, q = now.wells[n], col = q.bad ? "#c42024" : "#1c6aa6"; if (!calm && age < AT.wells + n * 0.2) return;
-      ctx.fillStyle = "#fff"; ctx.fillRect(x - 3.4 * S, a, 6.8 * S, b - a); ctx.strokeStyle = col; ctx.lineWidth = 1.8 * S; ctx.strokeRect(x - 3.4 * S, a, 6.8 * S, b - a); ctx.beginPath(); for (var k = (a + b) / 2; k < b - 2 * S; k += 4 * S) { ctx.moveTo(x - 3.4 * S, k); ctx.lineTo(x + 3.4 * S, k); } ctx.stroke(); ctx.fillStyle = col; ctx.fillRect(x - 5 * S, a - 3 * S, 10 * S, 3.4 * S);
+      var x = Math.min(0.985, u) * PW, j = Math.min(R.surf.length - 1, Math.floor(x)), a = Y(R.surf[j]) - 4 * S, b = Y(R.surf[j]) + h * r * 0.26, q = now.wells[n], col = q.bad ? "#c42024" : "#1c6aa6"; if (!calm && age < AT.wells + n * 0.2) return;
+      ctx.fillStyle = "#fff"; ctx.fillRect(x - 2.2 * S, a, 4.4 * S, b - a); ctx.strokeStyle = col; ctx.lineWidth = 1.2 * S; ctx.strokeRect(x - 2.2 * S, a, 4.4 * S, b - a); ctx.beginPath(); for (var k = (a + b) / 2; k < b - 2 * S; k += 3 * S) { ctx.moveTo(x - 2.2 * S, k); ctx.lineTo(x + 2.2 * S, k); } ctx.stroke(); ctx.fillStyle = col; ctx.fillRect(x - 3.4 * S, a - 2 * S, 6.8 * S, 2.6 * S);
     });
     // Seepage: down to the groundwater, then with it toward the outlet
     if (clock > 0.2 || calm) R.joins.forEach(function (j, n) {
       var x0 = Math.min(0.94, j[0]) * PW, a = R.surf[Math.floor(x0)], b = R.table[Math.floor(x0)] - 8, x1 = Math.min(PW * 0.985, x0 + PW * 0.3); ctx.fillStyle = css(KIND[j[1]]);
-      ctx.beginPath(); ctx.arc(x0, Y(a) - 2 * S, 3.6 * S, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2 * S; ctx.stroke();
-      for (var m = 0; m < 5; m++) { var u = calm ? (m + 0.5) / 5 : ((time * 0.09 + m / 5 + n * 0.13) % 1), x, y; if (u < 0.2) { x = x0; y = a + (b - a) * u / 0.2; } else { x = x0 + (x1 - x0) * (u - 0.2) / 0.8; y = R.table[Math.min(R.table.length - 1, Math.floor(x))] - 8 - 16 * Math.sin((u - 0.2) / 0.8 * Math.PI) * (1 + (n % 3)); } ctx.globalAlpha = 0.85 * Math.min(1, (1 - u) * 4); ctx.beginPath(); ctx.arc(x, Y(y), 2 * S, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.beginPath(); ctx.arc(x0, Y(a) - 1 * S, 2.6 * S, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.9 * S; ctx.stroke();
+      for (var m = 0; m < 5; m++) { var u = calm ? (m + 0.5) / 5 : ((time * 0.09 + m / 5 + n * 0.13) % 1), x, y; if (u < 0.2) { x = x0; y = a + (b - a) * u / 0.2; } else { x = x0 + (x1 - x0) * (u - 0.2) / 0.8; y = R.table[Math.min(R.table.length - 1, Math.floor(x))] - 8 - 16 * Math.sin((u - 0.2) / 0.8 * Math.PI) * (1 + (n % 3)); } ctx.globalAlpha = 0.85 * Math.min(1, (1 - u) * 4); ctx.beginPath(); ctx.arc(x, Y(y), 1.4 * S, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     });
     ctx.restore();
   }
@@ -801,7 +800,7 @@
   function size() {
     var w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(quality, window.devicePixelRatio || 1); if (!w) return;
     canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); aspect = w / h;
-    var narrow = w < 560; zoom = narrow ? Math.max(1, 1.42 / aspect) * 0.94 : Math.max(1, 1.24 / aspect) * 1.1; shift = narrow ? [0, 0] : [0, 0.095]; draw(0); if (calm) section();
+    var narrow = w < 560; if (w > 720) { var side = 290, k = Math.min(0.7 * (w - side), 0.98 * h); zoom = h / k; shift = [side / w, -0.07 * k / h]; } else { zoom = narrow ? Math.max(1, 1.42 / aspect) * 0.94 : h / Math.min(0.7 * w, 0.98 * h); shift = narrow ? [0, 0] : [0, Math.max(0, 2 * (0.036 * w + (h - w / 1.3) / 2) / h)]; } draw(0); if (calm) section();
   }
   function at(ev) { var b = canvas.getBoundingClientRect(); return [(ev.clientX - b.left) / b.width, (ev.clientY - b.top) / b.height]; }
   function under(ev) { var p = at(ev), c = pick(p[0], p[1]); return c < 0 ? -1 : snap(c, 20); }
@@ -828,9 +827,9 @@
   });
   window.addEventListener("pointercancel", function (ev) { drag = null; pinch = null; delete touch[ev.pointerId]; });
 
-  // Zoom: wheel, two fingers, buttons, plus and minus keys. The wheel only zooms in while the page is at its top, so scrolling is never blocked
-  var touch = {}, pinch = null, scrolled = 0, out = box.querySelector("[data-zoom='-1']"), into = box.querySelector("[data-zoom='1']");
-  window.addEventListener("scroll", function () { scrolled = performance.now(); }, { passive: true });
+  // Zoom: wheel, two fingers, buttons, plus and minus keys. The wheel zooms only after a click on the model, so scrolling past it is never blocked
+  var touch = {}, pinch = null, armed = false, out = box.querySelector("[data-zoom='-1']"), into = box.querySelector("[data-zoom='1']");
+  canvas.addEventListener("pointerdown", function () { armed = true; }); canvas.addEventListener("pointerleave", function () { armed = false; });
   function closer(f, p) {
     want = Math.max(1, Math.min(3.6, want * f)); if (want < 1.02) want = 1; hold0 = null;
     if (f > 1) { var c = p || (now && gl ? screen(spot(now.line[Math.round(now.line.length * 0.6)], 0, LIFT * rise)) : [0.5, 0.5]); if (p) hold0 = [p[0], p[1], plane(p[0], p[1], TOP / 2), TOP / 2]; else { var q = plane(c[0], c[1], TOP / 2); focus = [focus[0] + (q[0] - focus[0]) * 0.45, focus[1] + (q[1] - focus[1]) * 0.45]; } }
@@ -838,7 +837,7 @@
   }
   canvas.addEventListener("wheel", function (ev) {
     if (!gl) return; var f = Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : ev.ctrlKey ? 0.01 : 0.0022)), close = f > 1;
-    if (!ev.ctrlKey && (close ? want <= 1 && (window.scrollY > 2 || performance.now() - scrolled < 350) : want <= 1)) return;
+    if (!ev.ctrlKey && (!armed || !close && want <= 1)) return;
     ev.preventDefault(); closer(f, at(ev));
   }, { passive: false });
   [out, into].forEach(function (b) { b.addEventListener("click", function () { closer(b === into ? 1.6 : 1 / 1.6, null); }); });
@@ -859,7 +858,7 @@
     } else start();
   }
   // The names of the rocks are drawn with the font of the page
-  if (document.fonts && document.fonts.load) Promise.race([document.fonts.load("600 30px Barlow"), new Promise(function (r) { setTimeout(r, 1200); })]).then(begin, begin); else begin();
+  if (document.fonts && document.fonts.load) Promise.race([document.fonts.load("600 30px Barlow", "aşğ"), new Promise(function (r) { setTimeout(r, 1200); })]).then(begin, begin); else begin();
   if (!gl) box.classList.add("flat");
   canvas.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); running = false; });
   canvas.addEventListener("webglcontextrestored", function () { var c = now.outlet; build(); now = null; choose(c); start(); });

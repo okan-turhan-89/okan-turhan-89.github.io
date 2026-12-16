@@ -4,8 +4,8 @@
 */
 (function () {
   "use strict";
-  var DE = document.documentElement.lang.slice(0, 2) === "de";
-  function L(en, de) { return DE ? de : en; }
+  var DE = document.documentElement.lang.slice(0, 2) === "de", TEXTS = window.TEXTS;
+  function L(en, de) { return DE ? de : TEXTS ? TEXTS[en] || (/^[\d.,\s]+$/.test(en) ? de : en) : en; }   // Turkish texts come from tr/texts.js
   var NS = "http://www.w3.org/2000/svg";
   function el(name, attrs, parent, text) {
     var e = document.createElementNS(NS, name);
