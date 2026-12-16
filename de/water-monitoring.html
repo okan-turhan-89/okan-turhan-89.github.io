@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KIT M.Sc. Masterarbeit, Okan Turhan</title>
+<title>Supporting Water Monitoring with DEM-Derived Catchments, Okan Turhan</title>
 <meta name="description" content="Masterarbeit am KIT: Einzugsgebiete, Höhenmodelle und Zeitreihen in einer PostgreSQL-Datenbank mit PostGIS und TimescaleDB.">
 <link rel="alternate" hreflang="en" href="../water-monitoring.html">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -29,9 +29,9 @@
 
 <main class="wrap" id="main">
 <div class="page-head">
-  <img class="logo" src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie"><h1>KIT M.Sc. Masterarbeit</h1>
-  <p class="role">Unterstützung der Gewässerüberwachung mit aus Höhenmodellen abgeleiteten Einzugsgebieten: INSPIRE-konformer Prototyp mit PostGIS und TimescaleDB</p>
-  <p class="where">Karlsruher Institut für Technologie (KIT), Geodätisches Institut, September 2026, Note 1,0</p>
+  <img class="logo" src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie"><h1 class="long" lang="en">Supporting Water Monitoring with DEM-Derived Catchments</h1>
+  <p class="role">INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</p>
+  <p class="where">Masterarbeit, Karlsruher Institut für Technologie, Geodätisches Institut, September 2026, Note 1,0</p>
 </div>
 
 <div class="article">
@@ -43,12 +43,7 @@
   </dl>
 
   <figure class="tour" id="story-kit" data-label="Animierte Zusammenfassung der Arbeit auf der Karte des Nagold-Einzugsgebiets">
-        <div class="stage"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output></output>
-        </div>
-        <figcaption>Karten: Okan Turhan, ArcGIS Pro, 2026. Satellitenbilder: Earthstar Geographics; Microsoft, Vantor. Die Messkurven sind schematisch.</figcaption>
+        <div class="stage"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="story-kit-note" aria-label="Erklärung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="story-kit-note"><p class="sources">Karten: Okan Turhan, ArcGIS Pro, 2026. Satellitenbilder: Earthstar Geographics; Microsoft, Vantor. Die Messkurven sind schematisch.</p></div></div></div>
       </figure>
 
   <h2>Das Problem</h2>
@@ -116,7 +111,7 @@ ORDER  BY month;</code></pre>
   </figure>
 
   <h2>Metadaten, die richtig bleiben</h2>
-  <p>INSPIRE-Metadaten werden oft nachträglich von Hand geschrieben. Hier ist jedes Pflichtelement eine Spalte, und der ISO-19139-Datensatz ist das Ergebnis einer Abfrage. Die erste Prüfung fand fünf Fehler. Ich habe den Inhalt in der Datenbank und die Exportabfrage korrigiert, deshalb ist auch jeder spätere Export richtig. In der zweiten Runde bestanden beide geprüften Datensätze, Höhen und Messstellen, alle 39 Tests.</p>
+  <p>INSPIRE-Metadaten werden oft nachträglich von Hand geschrieben. Hier ist jedes Pflichtelement eine Spalte, und der ISO-19139-Datensatz ist das Ergebnis einer Abfrage. Eine Änderung erfolgt einmal, in der Datenbank, und jeder spätere Export enthält sie. Beide geprüften Datensätze, Höhen und Messstellen, bestanden alle 39 Tests des INSPIRE Reference Validators.</p>
   <p>Die Arbeit umfasst Daten und Metadaten. Der nächste Schritt wäre die Veröffentlichung als Webdienste. Die nötigen Identifikatoren stehen bereits in den Tabellen.</p>
 
   <h2>Was die Prüfungen fanden</h2>
@@ -138,5 +133,6 @@ ORDER  BY month;</code></pre>
 </main>
 <script src="../stories.js"></script>
 <script src="../figures.js"></script>
+<script src="../page.js"></script>
 </body>
 </html>

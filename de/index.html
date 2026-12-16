@@ -11,6 +11,8 @@
 </head>
 <body>
 <a class="skip" href="#projects">Zu den Projekten</a>
+<main class="sheets">
+<div class="sheet hero-sheet">
 <header class="site-head wrap">
   <nav aria-label="Hauptmenü">
     <a href="#projects">Projekte</a>
@@ -26,7 +28,6 @@
   </details>
 </header>
 
-<main>
 <div class="hero wrap">
   <div class="who">
     <div class="portrait">
@@ -43,140 +44,104 @@
     </ul>
   </div>
   <div class="model" id="model">
-    <canvas tabindex="0" role="img" aria-label="Dreidimensionales Geländemodell mit Flüssen, Gesteinsschichten, Dörfern und Feldern. Klicken Sie auf einen Fluss oder nutzen Sie die Pfeiltasten, um einen Trinkwasserbrunnen zu wählen. Sein Einzugsgebiet hebt sich, es regnet, und Schadstoffe von oberhalb wandern zum Brunnen."></canvas>
+    <canvas tabindex="0" role="img" aria-label="Dreidimensionales Geländemodell mit Flüssen, Gesteinsschichten und Dörfern. Klicken Sie auf einen Fluss oder nutzen Sie die Pfeiltasten, um einen Auslass zu wählen. Sein Einzugsgebiet hebt sich, Ackerland und eine Fabrik erscheinen, es regnet, und die Schadstoffe wandern flussabwärts an den Trinkwasserbrunnen vorbei. Plus und Minus zoomen."></canvas>
     <div class="panel" aria-hidden="true"></div>
-    <p class="ask"><i aria-hidden="true"></i><span><strong>Klicken Sie auf einen Fluss</strong> und sehen Sie, welches Land ihn speist und was sein Trinkwasser erreicht. Ziehen dreht das Modell.</span></p>
+    <p class="ask"><i aria-hidden="true"></i><span><strong>Klicken Sie auf einen Fluss</strong> und sein Einzugsgebiet hebt sich. Ziehen dreht, <span class="fine">Scrollen zoomt.</span><span class="coarse">zwei Finger zoomen.</span></span></p>
+    <div class="tools">
+      <button type="button" data-zoom="1" aria-label="Vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+      <button type="button" data-zoom="-1" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+      <div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="model-note" aria-label="So funktioniert es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="model-note"><strong>So funktioniert es</strong><p>Live in Ihrem Browser berechnet mit den Methoden meiner beiden Masterarbeiten: D8-Fließrichtung und Abflussakkumulation für das Einzugsgebiet, dieselbe Akkumulation mit Stickstoff gewichtet für die Belastung (5 g pro Person und Tag, 9,5 kg pro Hektar Ackerland und Jahr).</p><p>Gelände, Gestein, Dörfer, Felder, Fabrik und Brunnen sind erfunden. Der Abfluss ist eine einfache Schätzung: 20 mm Regen in einer Stunde, 30 Prozent fließen ab. Ein Brunnen gilt als belastet, sobald belastetes Flusswasser an ihm vorbeifließt. Die Bewegung im Gestein ist viel schneller dargestellt als in Wirklichkeit.</p></div></div>
+    </div>
     <output class="sr" aria-live="polite"></output>
   </div>
-  <p class="credit">Live in Ihrem Browser berechnet mit den Methoden meiner beiden Masterarbeiten: D8-Fließrichtung und Abflussakkumulation für das Einzugsgebiet, dieselbe Akkumulation mit Stickstoff gewichtet für die Belastung (5 g pro Person und Tag, 9,5 kg pro Hektar Ackerland und Jahr). Gelände, Gestein, Dörfer und Felder sind erfunden. Der Abfluss ist eine einfache Schätzung: 20 mm Regen in einer Stunde, 30 Prozent fließen ab.</p>
+  <figure class="profile" id="profile" aria-label="Geologischer Schnitt durch das gewählte Einzugsgebiet"></figure>
+</div>
 </div>
 
-<section class="band tint" id="projects">
-  <div class="wrap">
-    <h2>Projekte</h2>
-
-    <article class="project wide">
-      <div>
-        <div class="branded"><img src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie">
-        <h3><a href="water-monitoring.html">KIT M.Sc. Masterarbeit</a></h3></div>
-        <p class="thesis">Unterstützung der Gewässerüberwachung mit aus Höhenmodellen abgeleiteten Einzugsgebieten: INSPIRE-konformer Prototyp mit PostGIS und TimescaleDB</p>
-        <p class="where">Fernerkundung und Geoinformatik, 2026, Note 1,0</p>
-      </div>
-      <div>
-        <p>Ein funktionierender Prototyp, der alle Überwachungs- und Geodaten eines Flussgebiets in einer abfragbaren Datenbank vereint: Höhenmodelle, Geologie, Landbedeckung, Gewässer, Messstellen und 1,5 Millionen Messwerte seit 1941. Eine einzige SQL-Abfrage kann nach Ort und Zeit zugleich fragen.</p>
-        <p>Die Daten sind nach europäischen Regeln (INSPIRE) und ISO-Normen beschrieben, und die Metadaten kommen direkt aus der Datenbank. Die einzelnen Bausteine waren bekannt. Eine offene Umsetzung, die alle in einem System verbindet, habe ich bei der Arbeit nicht gefunden.</p>
-        <p class="more"><a href="water-monitoring.html">Zur Datenbank und den Ergebnissen</a></p>
-      </div>
-      <figure class="tour" id="story-kit" data-label="Animierte Zusammenfassung der Arbeit auf der Karte des Nagold-Einzugsgebiets">
-        <div class="stage"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output></output>
-        </div>
-        <figcaption>Karten: Okan Turhan, ArcGIS Pro, 2026. Satellitenbilder: Earthstar Geographics; Microsoft, Vantor. Die Messkurven sind schematisch.</figcaption>
+<section class="band tint sheet" id="projects" aria-label="Projekte">
+  <article class="project wrap">
+    <img class="crest" src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie">
+    <h2 lang="en"><a href="water-monitoring.html">Supporting Water Monitoring with DEM-Derived Catchments<span class="sr">: </span><small>INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</small></a></h2>
+    <p class="where">Masterarbeit, Karlsruher Institut für Technologie, Fernerkundung und Geoinformatik, 2026, Note 1,0</p>
+    <p class="about">Ein funktionierender Prototyp, der alle Überwachungs- und Geodaten eines Flussgebiets in einer abfragbaren Datenbank vereint: Höhenmodelle, Geologie, Landbedeckung, Gewässer, Messstellen und 1,5 Millionen Messwerte seit 1941. Die Daten sind nach INSPIRE und ISO-Normen beschrieben. Ein anderes offenes System, das all dies verbindet, habe ich bei der Arbeit nicht gefunden. <a href="water-monitoring.html">Zur Datenbank und den Ergebnissen</a></p>
+    <figure class="tour" id="story-kit" data-label="Animierte Zusammenfassung der Arbeit auf der Karte des Nagold-Einzugsgebiets">
+        <div class="stage"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="story-kit-note" aria-label="Erklärung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="story-kit-note"><p class="sources">Karten: Okan Turhan, ArcGIS Pro, 2026. Satellitenbilder: Earthstar Geographics; Microsoft, Vantor. Die Messkurven sind schematisch.</p></div></div></div>
       </figure>
-    </article>
-
-    <article class="project wide">
-      <div>
-        <h3>HöheBW, Höhendaten auf Abruf</h3>
-        <p class="where">Landesamt für Geoinformation und Landentwicklung Baden-Württemberg (LGL), 2025 bis 2026</p>
-        <p>Ich habe HöheBW entworfen und entwickelt, eine Full-Stack-Webanwendung für die Höhendaten des Landes Baden-Württemberg. Nutzer wählen ein Gebiet und einen Zeitraum und exportieren, was sie brauchen.</p>
-      </div>
-      <div>
-        <p>Hinter einer Karte arbeiten drei Programme zusammen: die Oberfläche in JavaScript mit Leaflet, ein Node.js-Server, der die PostgreSQL/PostGIS-Datenbank abfragt, und ein Python-Dienst, der Raster und Punktwolken verarbeitet. Im selben Referat habe ich LiDAR-Punktwolken aus Befliegungen mit maschinellem Lernen klassifiziert.</p>
-        <p>Der Code gehört der Behörde und ist nicht öffentlich. Die Architektur erkläre ich gern im Gespräch.</p>
-      </div>
-      <figure class="tour" id="hoehebw">
-        <div class="stage"><img src="../assets/hoehebw/zoom.webp" width="1920" height="993" loading="lazy" alt="HöheBW mit einer Karte aus Ein-Kilometer-Kacheln und dem Bereich für Auswahl und Download"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output aria-live="polite"></output>
-          <div class="controls">
-            <button type="button" data-clear hidden>Löschen</button>
-            <button type="button" data-draw aria-pressed="false">Eigenes Gebiet zeichnen</button>
-          </div>
-        </div>
-        <figcaption>Ansichten der echten Anwendung (englische Oberfläche), auf die wichtigsten Schritte gekürzt. Mauszeiger, Umrisse und Kacheln sind darübergezeichnet. Anwendung: LGL Baden-Württemberg. Karte: © basemap.de / BKG.</figcaption>
-      </figure>
-    </article>
-
-    <article class="project wide">
-      <div>
-        <h3><a href="pollution-loads.html">Schadstofffrachten durch ein Flussgebiet verfolgen</a></h3>
-        <p class="where">Masterarbeit, Dokuz-Eylül-Universität, Izmir, 2023</p>
-        <p>Bewirtschaftungspläne nennen diffuse Belastungen oft als eine Zahl pro Teilgebiet. Das zeigt nicht, wo man handeln sollte.</p>
-      </div>
-      <div>
-        <p>Ich habe sie für jeden Hektar eines 631 km² großen Flussgebiets an der Ägäisküste berechnet und jede Fracht flussabwärts bis zum Meer verfolgt.</p>
-        <p class="more"><a href="pollution-loads.html">Zur Methode und den Karten</a></p>
-      </div>
-      <figure class="tour" id="story-deu" data-label="Animierte Zusammenfassung der Arbeit auf der Karte des Güzelhisar-Einzugsgebiets">
-        <div class="stage"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output></output>
-        </div>
-        <figcaption>Karten: Okan Turhan, ArcGIS, 2022. Landnutzung: CORINE Land Cover 2018, Copernicus. Die Linienbreite zeigt die Zahl der Quellen oberhalb.</figcaption>
-      </figure>
-    </article>
-  </div>
+  </article>
 </section>
 
-<section class="band">
+<section class="band sheet" id="hoehebw-sheet">
+  <article class="project wrap">
+    <h2>HöheBW, Höhendaten auf Abruf</h2>
+    <p class="where">Landesamt für Geoinformation und Landentwicklung Baden-Württemberg (LGL), 2025 bis 2026</p>
+    <p class="about">Diese Full-Stack-Webanwendung habe ich in anderthalb Jahren entworfen und entwickelt. Heute läuft sie auf Servern der Landesverwaltung und wird aktiv genutzt. Nutzer wählen ein Gebiet und einen Zeitraum und exportieren die Höhendaten des Landes. Dahinter arbeiten eine Karte in JavaScript, ein Node.js-Server, eine PostgreSQL/PostGIS-Datenbank und ein Python-Dienst zusammen. Der Code gehört der Behörde und ist nicht öffentlich.</p>
+    <figure class="tour" id="hoehebw">
+      <div class="stage"><img src="../assets/hoehebw/zoom.webp" width="1920" height="993" loading="lazy" alt="HöheBW mit einer Karte aus Ein-Kilometer-Kacheln und dem Bereich für Auswahl und Download"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="hoehebw-note" aria-label="Erklärung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="hoehebw-note"><p class="sources">Ansichten der echten Anwendung (englische Oberfläche), auf die wichtigsten Schritte gekürzt. Mauszeiger, Umrisse und Kacheln sind darübergezeichnet. Anwendung: LGL Baden-Württemberg. Karte: © basemap.de / BKG.</p></div></div></div>
+    </figure>
+  </article>
+</section>
+
+<section class="band tint sheet" id="pollution-sheet">
+  <article class="project wrap">
+    <img class="crest round" src="../assets/deu-logo.webp" width="448" height="446" alt="Logo der Dokuz-Eylül-Universität">
+    <h2><a href="pollution-loads.html">Schadstofffrachten durch ein Flussgebiet verfolgen</a></h2>
+    <p class="where">Masterarbeit, Dokuz-Eylül-Universität, Geographische Informationssysteme, Izmir, 2023</p>
+    <p class="about">Bewirtschaftungspläne nennen diffuse Belastungen oft als eine Zahl pro Teilgebiet. Das zeigt nicht, wo man handeln sollte. Ich habe sie für jeden Hektar eines 631 km² großen Flussgebiets an der Ägäisküste berechnet und jede Fracht flussabwärts bis zum Meer verfolgt. <a href="pollution-loads.html">Zur Methode und den Karten</a></p>
+    <figure class="tour" id="story-deu" data-label="Animierte Zusammenfassung der Arbeit auf der Karte des Güzelhisar-Einzugsgebiets">
+        <div class="stage"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="story-deu-note" aria-label="Erklärung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="story-deu-note"><p class="sources">Karten: Okan Turhan, ArcGIS, 2022. Landnutzung: CORINE Land Cover 2018, Copernicus. Die Linienbreite zeigt die Zahl der Quellen oberhalb.</p></div></div></div>
+      </figure>
+  </article>
+</section>
+
+<section class="band sheet" id="skills-sheet">
   <div class="wrap">
     <h2>Kenntnisse und wo ich sie eingesetzt habe</h2>
     <div class="skillmap" id="skills">
       <svg aria-hidden="true"></svg>
-      <ul class="skill-list"><li data-p="0 1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg><b>PostgreSQL, PostGIS, SQL</b><span class="sr"> (KIT-Masterarbeit, HöheBW und LiDAR)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg><b>TimescaleDB, Zeitreihen</b><span class="sr"> (KIT-Masterarbeit)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg><b>INSPIRE, ISO-Metadaten</b><span class="sr"> (KIT-Masterarbeit)</span></li><li data-p="0 2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg><b>ArcGIS, ModelBuilder</b><span class="sr"> (KIT-Masterarbeit, Schadstofffrachten)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg><b>QGIS, GDAL</b><span class="sr"> (KIT-Masterarbeit)</span></li><li data-p="0 2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg><b>Gelände und Einzugsgebiete</b><span class="sr"> (KIT-Masterarbeit, Schadstofffrachten)</span></li></ul>
+      <ul class="skill-list"><li data-p="0 1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg><b>PostgreSQL, PostGIS, SQL</b><span class="sr"> (KIT-Masterarbeit, HöheBW und LiDAR)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg><b>TimescaleDB, Zeitreihen</b><span class="sr"> (KIT-Masterarbeit)</span></li><li data-p="0 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg><b>INSPIRE, ISO-Metadaten</b><span class="sr"> (KIT-Masterarbeit, Flussgebietspläne)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg><b>Wasserrahmenrichtlinie</b><span class="sr"> (KIT-Masterarbeit, Schadstofffrachten, Flussgebietspläne)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg><b>ArcGIS, ModelBuilder</b><span class="sr"> (KIT-Masterarbeit, Schadstofffrachten, Flussgebietspläne)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg><b>Gelände und Einzugsgebiete</b><span class="sr"> (KIT-Masterarbeit, Schadstofffrachten, Flussgebietspläne)</span></li></ul>
       <ul class="places"><li data-i="0" style="--c:#2a78b5"><img src="../assets/stories/nagold-thumb.webp" width="320" height="320" loading="lazy" alt=""><b>KIT-Masterarbeit</b></li><li data-i="1" style="--c:#b58700"><img src="../assets/hoehebw/thumb.webp" width="320" height="320" loading="lazy" alt=""><b>HöheBW und LiDAR</b></li><li data-i="2" style="--c:#b04a8f"><img src="../assets/stories/guzelhisar-thumb.webp" width="320" height="320" loading="lazy" alt=""><b>Schadstofffrachten</b></li><li data-i="3" style="--c:#3f8a3c"><img src="../assets/basins.svg" width="320" height="320" loading="lazy" alt=""><b>Flussgebietspläne</b></li></ul>
-      <ul class="skill-list right"><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg><b>Python, Flask, Rasterio</b><span class="sr"> (HöheBW und LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg><b>JavaScript, Leaflet, Node.js</b><span class="sr"> (HöheBW und LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg><b>LiDAR, maschinelles Lernen</b><span class="sr"> (HöheBW und LiDAR)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg><b>Wasserrahmenrichtlinie</b><span class="sr"> (KIT-Masterarbeit, Schadstofffrachten, Flussgebietspläne)</span></li><li data-p="3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg><b>Hydrogeologie, Felddaten</b><span class="sr"> (Flussgebietspläne)</span></li></ul>
+      <ul class="skill-list right"><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg><b>QGIS, GDAL</b><span class="sr"> (KIT-Masterarbeit)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M6.500 9l3.500 3-3.500 3M12 15.500h5"/></svg><b>Datenimport per Skript</b><span class="sr"> (KIT-Masterarbeit)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg><b>Python, Flask, Rasterio</b><span class="sr"> (HöheBW und LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg><b>JavaScript, Leaflet, Node.js</b><span class="sr"> (HöheBW und LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg><b>LiDAR, maschinelles Lernen</b><span class="sr"> (HöheBW und LiDAR)</span></li><li data-p="2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg><b>Hydrogeologie, Felddaten</b><span class="sr"> (Schadstofffrachten, Flussgebietspläne)</span></li></ul>
     </div>
-    <ul class="skill-cards"><li style="--c:#2a78b5"><img src="../assets/stories/nagold-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>KIT-Masterarbeit</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg>TimescaleDB, Zeitreihen</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg>INSPIRE, ISO-Metadaten</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg>QGIS, GDAL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Gelände und Einzugsgebiete</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Wasserrahmenrichtlinie</li></ul></div></li><li style="--c:#b58700"><img src="../assets/hoehebw/thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>HöheBW und LiDAR</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg>Python, Flask, Rasterio</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg>JavaScript, Leaflet, Node.js</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg>LiDAR, maschinelles Lernen</li></ul></div></li><li style="--c:#b04a8f"><img src="../assets/stories/guzelhisar-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>Schadstofffrachten</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Gelände und Einzugsgebiete</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Wasserrahmenrichtlinie</li></ul></div></li><li style="--c:#3f8a3c"><img src="../assets/basins.svg" width="320" height="320" loading="lazy" alt=""><div><b>Flussgebietspläne</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Wasserrahmenrichtlinie</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg>Hydrogeologie, Felddaten</li></ul></div></li></ul>
+    <ul class="skill-cards"><li style="--c:#2a78b5"><img src="../assets/stories/nagold-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>KIT-Masterarbeit</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg>TimescaleDB, Zeitreihen</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg>INSPIRE, ISO-Metadaten</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Wasserrahmenrichtlinie</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Gelände und Einzugsgebiete</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg>QGIS, GDAL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M6.500 9l3.500 3-3.500 3M12 15.500h5"/></svg>Datenimport per Skript</li></ul></div></li><li style="--c:#b58700"><img src="../assets/hoehebw/thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>HöheBW und LiDAR</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg>Python, Flask, Rasterio</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg>JavaScript, Leaflet, Node.js</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg>LiDAR, maschinelles Lernen</li></ul></div></li><li style="--c:#b04a8f"><img src="../assets/stories/guzelhisar-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>Schadstofffrachten</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Wasserrahmenrichtlinie</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Gelände und Einzugsgebiete</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg>Hydrogeologie, Felddaten</li></ul></div></li><li style="--c:#3f8a3c"><img src="../assets/basins.svg" width="320" height="320" loading="lazy" alt=""><div><b>Flussgebietspläne</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg>INSPIRE, ISO-Metadaten</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Wasserrahmenrichtlinie</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Gelände und Einzugsgebiete</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg>Hydrogeologie, Felddaten</li></ul></div></li></ul>
   </div>
 </section>
 
-<section class="band tint" id="experience">
+<section class="band tint sheet" id="experience">
   <div class="wrap">
     <h2>Berufserfahrung</h2>
     <ol class="river">
-      <li>
-        <div class="scene"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e3eef7"/><path d="M0 118C30 96 52 112 78 100S128 70 156 92s50 22 84 4V150H0z" fill="#9dbb84"/><path d="M0 126C34 108 60 122 92 112s60-18 84-4 40 10 64 2V150H0z" fill="#7da267"/><g class="x-fly"><path d="M0 0L-19 92H19z" fill="#e2482d" opacity=".22"/><path d="M-19 92L0 0L19 92" fill="none" stroke="#e2482d" stroke-width="1.200" opacity=".7"/><path d="M-15-3h24l7 3-7 3h-24zM-3-3l-7-11h5l11 11zM-3 3l-7 11h5L6 3zM-14-3l-4-6h4l4 6z" fill="#1f3864"/></g><g class="x-pts" fill="#c93a1f"><circle cx="8" cy="113" r="1.800" style="--d:0.00"/><circle cx="13" cy="119" r="1.800" style="--d:0.02"/><circle cx="18" cy="118" r="1.800" style="--d:0.04"/><circle cx="23" cy="108" r="1.800" style="--d:0.07"/><circle cx="28" cy="115" r="1.800" style="--d:0.09"/><circle cx="33" cy="113" r="1.800" style="--d:0.11"/><circle cx="38" cy="104" r="1.800" style="--d:0.13"/><circle cx="43" cy="111" r="1.800" style="--d:0.15"/><circle cx="48" cy="111" r="1.800" style="--d:0.17"/><circle cx="53" cy="102" r="1.800" style="--d:0.20"/><circle cx="58" cy="110" r="1.800" style="--d:0.22"/><circle cx="63" cy="110" r="1.800" style="--d:0.24"/><circle cx="68" cy="102" r="1.800" style="--d:0.26"/><circle cx="73" cy="111" r="1.800" style="--d:0.28"/><circle cx="78" cy="112" r="1.800" style="--d:0.30"/><circle cx="83" cy="104" r="1.800" style="--d:0.33"/><circle cx="88" cy="113" r="1.800" style="--d:0.35"/><circle cx="93" cy="115" r="1.800" style="--d:0.37"/><circle cx="98" cy="108" r="1.800" style="--d:0.39"/><circle cx="103" cy="117" r="1.800" style="--d:0.41"/><circle cx="108" cy="117" r="1.800" style="--d:0.43"/><circle cx="113" cy="110" r="1.800" style="--d:0.46"/><circle cx="118" cy="118" r="1.800" style="--d:0.48"/><circle cx="123" cy="118" r="1.800" style="--d:0.50"/><circle cx="128" cy="109" r="1.800" style="--d:0.52"/><circle cx="133" cy="118" r="1.800" style="--d:0.54"/><circle cx="138" cy="119" r="1.800" style="--d:0.57"/><circle cx="143" cy="112" r="1.800" style="--d:0.59"/><circle cx="148" cy="123" r="1.800" style="--d:0.61"/><circle cx="153" cy="125" r="1.800" style="--d:0.63"/><circle cx="158" cy="120" r="1.800" style="--d:0.65"/><circle cx="163" cy="131" r="1.800" style="--d:0.67"/><circle cx="168" cy="134" r="1.800" style="--d:0.70"/><circle cx="173" cy="127" r="1.800" style="--d:0.72"/><circle cx="178" cy="137" r="1.800" style="--d:0.74"/><circle cx="183" cy="137" r="1.800" style="--d:0.76"/><circle cx="188" cy="129" r="1.800" style="--d:0.78"/><circle cx="193" cy="137" r="1.800" style="--d:0.80"/><circle cx="198" cy="136" r="1.800" style="--d:0.83"/><circle cx="203" cy="127" r="1.800" style="--d:0.85"/><circle cx="208" cy="134" r="1.800" style="--d:0.87"/><circle cx="213" cy="133" r="1.800" style="--d:0.89"/><circle cx="218" cy="123" r="1.800" style="--d:0.91"/><circle cx="223" cy="130" r="1.800" style="--d:0.93"/><circle cx="228" cy="128" r="1.800" style="--d:0.96"/><circle cx="233" cy="118" r="1.800" style="--d:0.98"/></g></svg></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2025 bis 2026</p><h3>Werkstudent Geoinformation</h3><p class="where">Landesamt für Geoinformation und Landentwicklung Baden-Württemberg (LGL), Karlsruhe</p><p>Referat Fernerkundung: Webanwendung HöheBW und LiDAR-Klassifikation.</p></div>
-      </li>
-      <li>
-        <div class="scene"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e3eef7"/><path d="M0 58C40 44 70 60 110 56s80-22 130-8V150H0z" fill="#d8b98a"/><path d="M0 104C40 96 80 110 120 104s80-10 120-4V150H0z" fill="#b7a08c"/><path d="M0 134c60-8 120 6 240-4V150H0z" fill="#8c7f86"/><g class="x-table"><path d="M0 80C40 74 80 84 120 82s80-10 120-6V103C200 100 160 104 120 104S40 97 0 104z" fill="#4f9bd3" opacity=".62"/><path d="M0 80C40 74 80 84 120 82s80-10 120-6" fill="none" stroke="#1c6aa6" stroke-width="2" stroke-dasharray="7 5"/></g><g class="x-rain" stroke="#2a78b5" stroke-width="1.800" stroke-linecap="round"><path d="M30 10v9M62 4v9M94 14v9M190 6v9M222 14v9M158 12v9"/></g><path d="M128 34h16v22h-16z" fill="#fff" stroke="#1f3864" stroke-width="2"/><path d="M124 35l12-11 12 11z" fill="#b5652a"/><path d="M136 56v58" stroke="#fff" stroke-width="7"/><path d="M136 56v58" stroke="#1f3864" stroke-width="3"/><path class="x-up" d="M136 112V58" stroke="#5db4ee" stroke-width="3" stroke-dasharray="5 7"/></svg></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2018 bis 2022</p><h3>Senior-Ingenieur und GIS-Spezialist</h3><p class="where">Mavi Nokta Grundwasser-Ingenieurgesellschaft, Türkei</p><p>Grundwasseruntersuchungen, Datenbanken und Karten für Bewirtschaftungspläne in vier der 26 Flussgebiete des Landes, darunter Marmara mit dem Großraum Istanbul.</p></div>
-      </li>
-      <li>
-        <div class="scene"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e3eef7"/><path d="M0 40C30 62 60 100 96 116h144V150H0z" fill="#a98f74"/><path d="M0 40C30 62 60 100 96 116" fill="none" stroke="#6f8f58" stroke-width="5"/><clipPath id="dam-c"><path d="M0 40C30 62 60 100 96 116H150V20H0z"/></clipPath><g clip-path="url(#dam-c)"><rect class="x-lake" x="0" y="58" width="150" height="80" fill="#4f9bd3"/></g><path d="M138 46h14l34 72h-62z" fill="#e9e4d8" stroke="#1f3864" stroke-width="2" stroke-linejoin="round"/><path d="M134 46h22" stroke="#1f3864" stroke-width="4" stroke-linecap="round"/><path class="x-out" d="M182 112c14 2 22 4 58 4" fill="none" stroke="#4f9bd3" stroke-width="5" stroke-dasharray="12 7"/><path d="M0 130h240M0 141h240" stroke="#8d755d" stroke-width="1.500" stroke-dasharray="14 6"/><path d="M212 116V84l-9 32M212 84l9 32" fill="none" stroke="#1f3864" stroke-width="2.500"/><path class="x-drill" d="M212 92v54" stroke="#b5652a" stroke-width="3" stroke-dasharray="6 4"/></svg></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2012 bis 2018</p><h3>Datenbankgeologe</h3><p class="where">Alfar Projektgesellschaft, Türkei</p><p>Geologische Erkundung, Kartierung und Datenbanken für mehr als 30 Talsperren-, Speicherbecken- und Bewässerungsprojekte. Leitung von Teams mit etwa sechs Personen.</p></div>
-      </li>
-    </ol>
-    <h2>Studium</h2>
-    <ol class="river edu">
-      <li>
-        <div class="plate"><img src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2026</p><h3>M.Sc. Fernerkundung und Geoinformatik</h3><p class="where">Karlsruher Institut für Technologie (KIT)</p><p>Note der Masterarbeit: 1,0</p></div>
-      </li>
-      <li>
-        <div class="plate"><span class="plate-text"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1.500 9 12 14l10.500-5zM6 11.200V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.800M22.500 9v6"/></svg>Dokuz-Eylül-Universität</span></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2023</p><h3>M.Sc. Geographische Informationssysteme</h3><p class="where">Dokuz-Eylül-Universität, Izmir</p></div>
-      </li>
-      <li>
-        <div class="plate"><span class="plate-text"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1.500 9 12 14l10.500-5zM6 11.200V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.800M22.500 9v6"/></svg>Dokuz-Eylül-Universität</span></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2012</p><h3>B.Sc. Geoingenieurwesen</h3><p class="where">Dokuz-Eylül-Universität, Izmir</p><p>In Deutschland anerkannt, berechtigt zum Führen der Berufsbezeichnung Ingenieur.</p></div>
-      </li>
+      <li><p class="when">2025 bis 2026</p><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><h3>Werkstudent Geoinformation</h3><p class="where">Landesamt für Geoinformation und Landentwicklung Baden-Württemberg (LGL), Karlsruhe</p><p>Referat Fernerkundung: Webanwendung HöheBW und LiDAR-Klassifikation.</p></div></li>
+      <li><p class="when">2018 bis 2022</p><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><h3>Senior-Ingenieur und GIS-Spezialist</h3><p class="where">Mavi Nokta Grundwasser-Ingenieurgesellschaft, Türkei</p><p>Grundwasseruntersuchungen, Datenbanken und Karten für Bewirtschaftungspläne in vier der 26 Flussgebiete des Landes, darunter Marmara mit dem Großraum Istanbul.</p></div></li>
+      <li><p class="when">2012 bis 2018</p><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><h3>Datenbankgeologe</h3><p class="where">Alfar Projektgesellschaft, Türkei</p><p>Geologische Erkundung, Kartierung und Datenbanken für mehr als 30 Talsperren-, Speicherbecken- und Bewässerungsprojekte. Leitung von Teams mit etwa sechs Personen.</p></div></li>
     </ol>
   </div>
 </section>
-</main>
 
-<footer class="site-foot wrap" id="contact">
+<section class="band sheet" id="education">
+  <div class="wrap">
+    <h2>Studium</h2>
+    <ol class="river edu">
+      <li><div class="school"><img src="../assets/kit-logo.webp" width="471" height="235" alt="Logo des Karlsruher Instituts für Technologie"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><p class="when">2026</p><h3>M.Sc. Fernerkundung und Geoinformatik</h3><p class="where">Karlsruher Institut für Technologie (KIT)</p><p>Note der Masterarbeit: 1,0</p></div></li>
+      <li><div class="school"><img class="seal" src="../assets/deu-logo.webp" width="448" height="446" alt="Logo der Dokuz-Eylül-Universität"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><p class="when">2023</p><h3>M.Sc. Geographische Informationssysteme</h3><p class="where">Dokuz-Eylül-Universität, Izmir</p></div></li>
+      <li><div class="school"><img class="seal" src="../assets/deu-logo.webp" width="448" height="446" alt="Logo der Dokuz-Eylül-Universität"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><p class="when">2012</p><h3>B.Sc. Geoingenieurwesen</h3><p class="where">Dokuz-Eylül-Universität, Izmir</p><p>In Deutschland anerkannt, berechtigt zum Führen der Berufsbezeichnung Ingenieur.</p></div></li>
+    </ol>
+  </div>
+</section>
+<footer class="band tint sheet site-foot" id="contact">
+  <div class="wrap">
   <h2>Kontakt</h2>
+  <p class="invite">Wenn Sie mit mir arbeiten möchten, schreiben Sie mir gern an diese Adresse.</p>
   <p class="mail"><a href="mailto:turhan.o.1989@gmail.com">turhan.o.1989@gmail.com</a></p>
   <p class="small">© 2026 Okan Turhan. Diese Seite setzt keine Cookies und lädt nichts von anderen Servern.</p>
+  </div>
 </footer>
+</main>
 <script src="../terrain-data.js"></script>
 <script src="../terrain.js"></script>
 <script src="../stories.js"></script>

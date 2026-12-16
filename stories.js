@@ -17,19 +17,46 @@
 
   /* ---------- Player ---------- */
 
-  // Pause button in the lower right corner of a picture. Shown on hover, focus or touch, and while paused
-  window.playButton = function (stage, toggle) {
-    stage.textContent = ""; var b = document.createElement("button"), timer = 0; b.type = "button"; b.className = "play"; b.hidden = calm; stage.appendChild(b);
-    b.addEventListener("click", function (ev) { ev.stopPropagation(); toggle(); });
-    stage.addEventListener("pointerdown", function (ev) { if (ev.pointerType === "mouse") return; stage.classList.add("touched"); clearTimeout(timer); timer = setTimeout(function () { stage.classList.remove("touched"); }, 2600); });
-    b.state = function (on) { b.setAttribute("aria-label", on ? L("Pause", "Pause") : L("Play", "Abspielen")); b.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.400 5H17v14h-3.600z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.800v14.400L19.500 12z"/></svg>'; stage.classList.toggle("paused", !on); };
-    return b;
+  // Controls inside the picture: timeline with chapters, pause button and an explanation behind the info sign.
+  // The timeline appears on hover, focus or touch and while the animation is paused
+  window.player = function (box, steps, act) {
+    var stage = box.querySelector(".stage"), info = stage.querySelector(".info"), note = info.querySelector(".note"), name = document.createElement("strong"), say = document.createElement("p"), timer = 0, peek = 0;
+    [].slice.call(stage.children).forEach(function (e) { if (e !== info) stage.removeChild(e); });
+    note.insertBefore(say, note.firstChild); note.insertBefore(name, say);
+    function make(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+    var bar = make("div", "bar"), title = make("p", "chapter", bar), list = make("ol", "chapters", bar), play = make("button", "play", bar); stage.insertBefore(bar, info); play.type = "button"; play.hidden = calm; title.setAttribute("aria-hidden", "true");
+    list.style.setProperty("--steps", steps.length);
+    var buttons = steps.map(function (s, i) {
+      var b = make("button", "", make("li", "", list)); b.type = "button"; make("span", "", b).textContent = s.title;
+      b.addEventListener("click", function (ev) { var r = b.getBoundingClientRect(); act.jump(i, ev.detail ? Math.max(0, Math.min(0.95, (ev.clientX - r.left) / r.width)) : 0); });
+      b.addEventListener("pointerenter", function () { title.textContent = s.title; }); b.addEventListener("pointerleave", function () { title.textContent = steps[o.at].title; });
+      return b;
+    });
+    [bar, info].forEach(function (e) { e.addEventListener("click", function (ev) { ev.stopPropagation(); }); });
+    play.addEventListener("click", act.toggle); stage.addEventListener("click", act.toggle);
+    stage.addEventListener("pointerdown", function (ev) { if (ev.pointerType === "mouse") return; stage.classList.add("touched"); clearTimeout(timer); timer = setTimeout(function () { stage.classList.remove("touched"); }, 3200); });
+    // Reading the explanation stops the animation, so the text does not change
+    info.addEventListener("note", function (ev) { act.read(ev.detail); });
+    var o = { at: 0, stage: stage, bar: bar,
+      step: function (i) { o.at = i; name.textContent = title.textContent = steps[i].title; say.textContent = steps[i].text; buttons.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.style.setProperty("--done", j < i ? 1 : 0); }); },
+      progress: function (u) { buttons[o.at].style.setProperty("--done", u.toFixed(3)); },
+      state: function (on) { play.setAttribute("aria-label", on ? L("Pause", "Pause") : L("Play", "Abspielen")); play.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.400 5H17v14h-3.600z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.800v14.400L19.500 12z"/></svg>'; stage.classList.toggle("paused", !on); },
+      // Runs only while the picture is on the screen and not covered by the next layer of the page
+      watch: function (load, start, stop) {
+        if (!window.IntersectionObserver) { load(); start(); return; }
+        var seen = false, check = function () { if (seen && !box.closest(".under")) start(); else stop(); };
+        new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "900px" }).observe(stage);
+        new IntersectionObserver(function (e) { seen = e[e.length - 1].intersectionRatio >= 0.45; check(); }, { threshold: [0, 0.45] }).observe(stage);
+        document.addEventListener("cover", check);
+      } };
+    return o;
   };
 
   function Story(box, views, make) {
     if (!box) return;
-    var stage = box.querySelector(".stage"), say = box.querySelector("output"), list = box.querySelector(".steps"), button = window.playButton(stage, toggle);
-    var svg = el("svg", { role: "img", "aria-label": box.getAttribute("data-label") || "" }, stage), all = [], pics = [];
+    var stage = box.querySelector(".stage"), svg = document.createElementNS(NS, "svg"), ui;
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", box.getAttribute("data-label") || "");
+    var all = [], pics = [];
     var wide = 1.93, phone = false, at = 0, t = 0, playing = false, held = false, last = 0;
     var api = {
       svg: svg,
@@ -53,13 +80,15 @@
         api.view = v;
       }
     };
-    var steps = make(api);
+    var steps = make(api), reading = false;
+    ui = window.player(box, steps, { toggle: toggle, jump: function (i, u) { held = reading = false; go(i); t = calm ? t : u * steps[i].d; render(); play(); }, read: function (on) { if (on && playing) { reading = true; pause(); } else if (!on && reading) { reading = false; play(); } } });
+    stage.insertBefore(svg, stage.firstChild);
     function render() {
       all.forEach(function (e) { e._n = 0; });
       steps[at].draw(Math.min(t, steps[at].d), api);
       all.forEach(function (e) { var v = Math.round(e._n * 100) / 100; if (v !== e._v) { e._v = v; e.style.display = v ? "" : "none"; e.style.opacity = v; } });
       svg.setAttribute("viewBox", api.view.map(function (v) { return v.toFixed(3); }).join(" "));
-      buttons[at].style.setProperty("--done", clamp(t / steps[at].d).toFixed(3));
+      ui.progress(clamp(t / steps[at].d));
     }
     function tick(ms) {
       if (!playing) return;
@@ -67,29 +96,19 @@
       if (t > steps[at].d + 1) go((at + 1) % steps.length);
       render(); if (playing) requestAnimationFrame(tick);
     }
-    function label() { button.state(playing); }
+    function label() { ui.state(playing); }
     function play() { if (playing || calm) return; playing = true; last = performance.now(); label(); requestAnimationFrame(tick); }
     function pause() { playing = false; label(); }
     function go(i) {
-      at = i; t = calm ? steps[i].d : 0; say.textContent = steps[i].text;
-      buttons.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.style.setProperty("--done", j < i ? 1 : 0); });
+      at = i; t = calm ? steps[i].d : 0; ui.step(i);
       render();
     }
-    function toggle() { held = playing; if (playing) pause(); else play(); }
-    var buttons = steps.map(function (s, i) {
-      var li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.textContent = s.title; li.appendChild(b); list.appendChild(li);
-      b.addEventListener("click", function () { held = false; go(i); play(); }); return b;
-    });
-    list.style.setProperty("--steps", steps.length > 6 ? Math.ceil(steps.length / 2) : steps.length);
+    function toggle() { reading = false; held = playing; if (playing) pause(); else play(); }
     function size() { var b = stage.getBoundingClientRect(); if (!b.width) return; wide = b.width / b.height; phone = wide < 1.4; render(); }
     function load() { pics.forEach(function (p) { p[0].setAttribute("href", ROOT + p[1]); }); pics = []; }
-    stage.addEventListener("click", toggle);
     go(0); label(); size();
     if (window.ResizeObserver) new ResizeObserver(size).observe(stage); else window.addEventListener("resize", size);
-    if (window.IntersectionObserver) {
-      new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) load(); }, { rootMargin: "900px" }).observe(stage);
-      new IntersectionObserver(function (e) { if (e[e.length - 1].intersectionRatio >= 0.45) { if (!held) play(); } else if (playing) pause(); }, { threshold: [0, 0.45] }).observe(stage);
-    } else { load(); play(); }
+    ui.watch(load, function () { if (!held && !reading) play(); }, function () { if (playing) pause(); });
   }
 
   function wave(x0, x1, y, seed, h, rough) {              // schematic sensor series
@@ -221,10 +240,10 @@
     });
     var query = s.add("text", { x: 780, y: 110, class: "s-text s-bold s-mid" }, far, L("one query", "eine Abfrage"));
     var judge = s.add("g", {}, far); el("text", { x: 1690, y: 184, class: "s-text s-bold" }, judge, "INSPIRE Reference Validator"); el("text", { x: 1690, y: 228, class: "s-small" }, judge, L("2 records tested: elevation, stations", "2 Datensätze geprüft: Höhen, Messstellen"));
-    var marks = []; for (ci = 0; ci < 39; ci++) { var mx = 1690 + (ci % 13) * 51, my = 258 + Math.floor(ci / 13) * 51, mg = s.add("g", {}, far), mr = el("rect", { x: mx, y: my, width: 43, height: 43, rx: 4 }, mg); el("path", { d: "M" + (mx + 10) + " " + (my + 22) + "l8 9l16 -19", class: "k-ok" }, mg); marks.push({ g: mg, r: mr }); }
-    var BAD = [4, 11, 17, 25, 33], score = s.add("text", { x: 1690, y: 496, class: "s-big" }, far), note = s.add("text", { x: 1690, y: 546, class: "s-text s-soft" }, far);
+    var marks = []; for (ci = 0; ci < 39; ci++) { var mx = 1690 + (ci % 13) * 51, my = 258 + Math.floor(ci / 13) * 51, mg = s.add("g", {}, far), mr = el("rect", { x: mx, y: my, width: 43, height: 43, rx: 4, fill: "#2e8540" }, mg); el("path", { d: "M" + (mx + 10) + " " + (my + 22) + "l8 9l16 -19", class: "k-ok" }, mg); marks.push({ g: mg, r: mr }); }
+    var score = s.add("text", { x: 1690, y: 496, class: "s-big" }, far), note = s.add("text", { x: 1690, y: 546, class: "s-text s-soft" }, far);
     var annex = [["Annex I", L("Administrative units, hydrography, transport", "Verwaltungseinheiten, Gewässernetz, Verkehr"), ""], ["Annex II", L("Land cover, geology, ", "Bodenbedeckung, Geologie, "), L("elevation", "Höhe")], ["Annex III", L("Population, management zones, ", "Bevölkerung, Schutzgebiete, "), L("monitoring facilities", "Umweltüberwachung")]].map(function (q, i) { var g = s.add("g", {}, far), y = 650 + i * 112; el("rect", { x: 1690, y: y - 36, width: 10, height: 84, fill: GROUP.metadata }, g); el("text", { x: 1718, y: y, class: "s-text s-bold" }, g, q[0]); var t = el("text", { x: 1718, y: y + 38, class: "s-small" }, g); el("tspan", {}, t, q[1]); el("tspan", { class: "s-strong" }, t, q[2]); return g; });
-    var last = s.add("g", {}, far); el("text", { x: 60, y: 1060, class: "s-text s-bold" }, last, L("28 datasets are described this way. A correction is made once, in the database,", "28 Datensätze sind so beschrieben. Eine Korrektur erfolgt einmal, in der Datenbank,")); el("text", { x: 60, y: 1108, class: "s-text s-bold" }, last, L("and every later export is right. The next reporting cycle runs the same queries again.", "und jeder spätere Export stimmt. Der nächste Berichtszyklus nutzt dieselben Abfragen."));
+    var last = s.add("g", {}, far); el("text", { x: 60, y: 1060, class: "s-text s-bold" }, last, L("28 datasets are described this way. A change is made once, in the database,", "28 Datensätze sind so beschrieben. Eine Änderung erfolgt einmal, in der Datenbank,")); el("text", { x: 60, y: 1108, class: "s-text s-bold" }, last, L("and every later export carries it. The next reporting cycle runs the same queries again.", "und jeder spätere Export enthält sie. Der nächste Berichtszyklus nutzt dieselben Abfragen."));
 
     function base0(t) { s.show(white); s.show(map); river.style.strokeDashoffset = -t * 60; s.show(river, 0.95); }
     function series(a) { sets.forEach(function (d) { s.show(d.text, a); s.draw(d.line, 1, a); }); }
@@ -297,13 +316,13 @@
           });
           s.show(verdict, ease(t, 10.8, 11.3));
         } },
-      { title: L("INSPIRE and ISO", "INSPIRE und ISO"), d: 14.5, text: L("European law (INSPIRE) asks for data that others can find and understand. One query turns each table row into a metadata record that follows ISO 19115 and ISO 19139. The first test found five errors. After the corrections, both tested records passed all 39 checks.", "Europäisches Recht (INSPIRE) verlangt Daten, die andere finden und verstehen können. Eine Abfrage macht aus jeder Tabellenzeile einen Metadatensatz nach ISO 19115 und ISO 19139. Der erste Test fand fünf Fehler. Nach den Korrekturen bestanden beide geprüften Datensätze alle 39 Prüfungen."),
+      { title: L("INSPIRE and ISO", "INSPIRE und ISO"), d: 14.5, text: L("European law (INSPIRE) asks for data that others can find and understand. One query turns each table row into a metadata record that follows ISO 19115 and ISO 19139. Both tested records passed all 39 checks of the official INSPIRE validator.", "Europäisches Recht (INSPIRE) verlangt Daten, die andere finden und verstehen können. Eine Abfrage macht aus jeder Tabellenzeile einen Metadatensatz nach ISO 19115 und ISO 19139. Beide geprüften Datensätze bestehen alle 39 Prüfungen des offiziellen INSPIRE-Validators."),
         draw: function (t) {
           s.path([0.6, "row", 3, "row", 3.8, "doc", 5.6, "doc", 6.4, "check"]); s.show(paper); s.show(f5); s.show(c5); s.show(card, ease(t, 0.3, 0.8)); s.show(sheetX, ease(t, 1.2, 1.7)); s.show(query, ease(t, 1.6, 2));
           fields.forEach(function (q, i) { var a = 2 + i * 0.42, u = clamp((t - a) / 0.6); s.show(q.g, ease(t, 0.5 + i * 0.08, 0.9 + i * 0.08)); q.m.setAttribute("transform", "translate(" + (560 + 300 * u) + " " + (q.y - 18) + ")"); s.show(q.m, u > 0 && u < 1 ? 1 : 0); s.show(q.x, ease(t, a + 0.5, a + 0.8)); });
-          s.show(judge, ease(t, 5.8, 6.3)); var fixed = t > 9.2, n = 0;
-          marks.forEach(function (m, i) { var a = 6.4 + i * 0.045, bad = BAD.indexOf(i) >= 0 && !fixed; s.show(m.g, ease(t, a, a + 0.2)); m.r.setAttribute("fill", bad ? "#c42024" : "#2e8540"); m.g.lastChild.style.display = bad ? "none" : ""; if (t > a && !bad) n++; });
-          score.textContent = n + L(" of 39", " von 39"); s.show(score, ease(t, 6.4, 6.8)); note.textContent = t < 8.6 ? "" : fixed ? L("corrected in the database, all passed", "in der Datenbank korrigiert, alles bestanden") : L("first round: 5 errors", "erste Runde: 5 Fehler"); s.show(note, ease(t, 8.4, 8.7));
+          s.show(judge, ease(t, 5.8, 6.3)); 
+          marks.forEach(function (m, i) { var a = 7 + (i % 13) * 0.02; s.show(m.g, ease(t, a, a + 0.35)); });
+          score.textContent = L("39 of 39", "39 von 39"); s.show(score, ease(t, 7.6, 8)); note.textContent = L("checks passed, all criteria met", "Prüfungen bestanden, alle Kriterien erfüllt"); s.show(note, ease(t, 8.3, 8.7));
           annex.forEach(function (g, i) { s.show(g, ease(t, 10 + i * 0.5, 10.5 + i * 0.5)); }); s.show(last, ease(t, 11.8, 12.4));
         } }
     ];
@@ -312,9 +331,9 @@
   /* ---------- DEU: pollution loads ---------- */
 
   Story(document.getElementById("story-deu"), {
-    all: [[0, 0, 1870, 966], [20, 0, 966, 966]], panel: [[0, 0, 1870, 966], [1290, 118, 590, 590]], mouth: [[0, 0, 1870, 966], [10, 250, 560, 560]], whole: [[0, 0, 1870, 966], [150, 0, 966, 966]]
+    center: [[-302, 0, 1870, 966], [150, 0, 966, 966]], all: [[0, 0, 1870, 966], [20, 0, 966, 966]], panel: [[0, 0, 1870, 966], [1290, 118, 590, 590]], mouth: [[0, 0, 1870, 966], [10, 250, 560, 560]], whole: [[0, 0, 1870, 966], [150, 0, 966, 966]]
   }, function (s) {
-    var white = s.add("rect", { x: -200, y: -200, width: 2400, height: 1500, fill: "#fff" }), map = s.picture("guzelhisar.webp", 0, 0, 1266, 966), map2 = s.picture("nitrogen.webp", 0, 0, 1266, 966);
+    var white = s.add("rect", { x: -600, y: -400, width: 3200, height: 1900, fill: "#fff" }), map = s.picture("guzelhisar.webp", 0, 0, 1266, 966), map2 = s.picture("nitrogen.webp", 0, 0, 1266, 966);
     var edge = s.line(poly(G.ring, true), "g-edge"), far = 0; G.net.forEach(function (p) { far = Math.max(far, p.a); });
     var net = G.net.slice().sort(function (a, b) { return a.n - b.n; }).map(function (p) {
       var w = 2.6 + 1.25 * Math.sqrt(p.n), c = p.n < 4 ? "#f0c02e" : p.n < 12 ? "#ee8a1d" : p.n < 30 ? "#d9481c" : "#a3122a", d = poly(p.p);
@@ -339,17 +358,25 @@
     trunk.forEach(function (q) { q[1].style.stroke = q[2]; });
     var key = [["#4cc0ea", L("up to 66 t per year", "bis 66 t pro Jahr")], ["#7ee36b", "66 " + L("to", "bis") + " 138"], ["#f4ee4e", "138 " + L("to", "bis") + " 262"], ["#ee4e44", "262 " + L("to", "bis") + " 338"]].map(function (k, i) { var g = s.add("g", {}); el("rect", { x: X, y: 330 + i * 56, width: 46, height: 26, fill: k[0], stroke: "#7c8a86" }, g); el("text", { x: X + 64, y: 352 + i * 56, class: "g-text" }, g, k[1]); return g; });
     var sea = s.add("circle", { cx: 44, cy: 404, r: 20, class: "g-sea" });
+    // Short explanations to the right of the map, broken into lines
+    function para(y, lines) { return lines.map(function (text, i) { var e = s.add("text", { x: X, y: y + i * 37, class: "g-text" }); e.textContent = text; return e; }); }
+    function read(p, t, a) { p.forEach(function (e, i) { s.show(e, ease(t, a + i * 0.16, a + 0.5 + i * 0.16)); }); }
+    var facts = [[L("1 reservoir", "1 Stausee"), "#2b74f0"], [L("55 villages", "55 Dörfer"), "#1d7a1d"], [L("1 industrial zone", "1 Industriegebiet"), "#cf1f1f"], [L("farmland along the river", "Ackerland am Fluss"), "#c9a227"]].map(function (q, i) { var g = s.add("g", {}); el("rect", { x: X, y: 300 + i * 58, width: 20, height: 20, rx: 3, fill: q[1] }, g); el("text", { x: X + 38, y: 319 + i * 58, class: "g-text" }, g, q[0]); return g; });
+    var p1 = para(580, DE ? ["Alle teilen sich einen Fluss, der", "in die Ägäis mündet. Die Karte", "stammt aus der Masterarbeit."] : ["All of them share one river that", "flows into the Aegean Sea. The map", "was made in ArcGIS for the thesis."]);
+    var p2 = para(600, DE ? ["Für jede Stelle habe ich die", "Jahresfracht aus Einwohnerzahl", "und Abwassermenge geschätzt."] : ["For each one I estimated the yearly", "load from population and", "wastewater flow."]);
+    var p3 = para(740, DE ? ["Jede Zelle gibt ihre Fracht an den", "tiefsten Nachbarn weiter. So wird", "der Fluss mit jeder Quelle breiter."] : ["Each cell passes its load to its", "lowest neighbor. So the river gets", "wider with every source upstream."]);
+    var p4 = para(620, DE ? ["Für jeden Hektar berechnet,", "treffen sich die kleinen Beiträge", "der Felder im Fluss und", "erreichen das Meer."] : ["Calculated for every hectare,", "the small contributions of the", "fields meet in the river and", "reach the sea."]);
     function head(a, b, v) { title.textContent = a; sub.textContent = b; s.show(title, v); s.show(sub, v); }
     function flow(t, v) { dash.forEach(function (d) { d.style.strokeDashoffset = -t * 34; s.show(d, v); }); }
     function loads(d, v) { net.forEach(function (q) { var u = clamp((q.p.a - d) / Math.max(1, q.p.a - q.p.b)); s.draw(q.halo, u, 0.8 * v); s.draw(q.line, u, v); }); }
     function pins(v) { kinds.forEach(function (k) { k.pins.forEach(function (p) { p.setAttribute("r", 15); s.show(p, v); }); }); }
 
     return [
-      { title: L("The basin", "Das Einzugsgebiet"), d: 6, text: L("The Güzelhisar basin north of Izmir. A reservoir, 55 villages, an industrial zone and farmland share one river that flows into the Aegean Sea. I made this map in ArcGIS for my thesis.", "Das Einzugsgebiet des Güzelhisar nördlich von Izmir. Ein Stausee, 55 Dörfer, ein Industriegebiet und Ackerland teilen sich einen Fluss, der in die Ägäis mündet. Die Karte habe ich für die Masterarbeit in ArcGIS erstellt."),
-        draw: function (t) { s.show(white); s.show(map); s.path([0, "all", 2, "all", 4.5, "whole"]); s.draw(edge, ease(t, 0.4, 3.2)); head("631 km²", L("river basin on the Aegean coast", "Flussgebiet an der Ägäisküste"), ease(t, 2.4, 3)); } },
-      { title: L("The sources", "Die Quellen"), d: 7, text: L("Nitrogen, phosphorus and other loads enter the river in many places. For each one I estimated the yearly load from population and wastewater flow.", "Stickstoff, Phosphor und andere Frachten gelangen an vielen Stellen in den Fluss. Für jede Stelle habe ich die Jahresfracht aus Einwohnerzahl und Abwassermenge geschätzt."),
+      { title: L("The basin", "Das Einzugsgebiet"), d: 9, text: L("The Güzelhisar basin north of Izmir. A reservoir, 55 villages, an industrial zone and farmland share one river that flows into the Aegean Sea. I made this map in ArcGIS for my thesis.", "Das Einzugsgebiet des Güzelhisar nördlich von Izmir. Ein Stausee, 55 Dörfer, ein Industriegebiet und Ackerland teilen sich einen Fluss, der in die Ägäis mündet. Die Karte habe ich für die Masterarbeit in ArcGIS erstellt."),
+        draw: function (t) { s.show(white); s.show(map); s.path([2.4, "center", 4, "all"]); s.draw(edge, ease(t, 0.4, 2.6)); head("631 km²", L("river basin on the Aegean coast", "Flussgebiet an der Ägäisküste"), ease(t, 3.6, 4.2)); facts.forEach(function (g, i) { s.show(g, ease(t, 4.3 + i * 0.45, 4.7 + i * 0.45)); }); read(p1, t, 6.3); } },
+      { title: L("The sources", "Die Quellen"), d: 8.5, text: L("Nitrogen, phosphorus and other loads enter the river in many places. For each one I estimated the yearly load from population and wastewater flow.", "Stickstoff, Phosphor und andere Frachten gelangen an vielen Stellen in den Fluss. Für jede Stelle habe ich die Jahresfracht aus Einwohnerzahl und Abwassermenge geschätzt."),
         draw: function (t) {
-          s.show(white); s.show(map); s.path([0, "whole"]); s.draw(edge, 1, 1 - 0.4 * ease(t, 0, 1)); head(L("Point sources", "Punktquellen"), L("where wastewater enters the river", "wo Abwasser in den Fluss gelangt"), 1);
+          s.show(white); s.show(map); s.path([0, "all", 1, "whole"]); s.draw(edge, 1, 1 - 0.4 * ease(t, 0, 1)); read(p2, t, 5.6); head(L("Point sources", "Punktquellen"), L("where wastewater enters the river", "wo Abwasser in den Fluss gelangt"), 1);
           kinds.forEach(function (k, i) { var a = 0.6 + i * 1.3; s.show(k.row, ease(t, a, a + 0.4)); k.pins.forEach(function (p, j) { var u = clamp((t - a - j * 0.022) / 0.5); p.setAttribute("r", 15 + 24 * (1 - u)); s.show(p, u > 0 ? Math.min(1, 2 * u) : 0); }); });
         } },
       { title: L("The way to the sea", "Der Weg zum Meer"), d: 10.5, text: L("Each grid cell passes its load on to its lowest neighbor, and the loads add up along the way. This is flow accumulation, weighted with pollution instead of water. The river gets wider here with every source upstream.", "Jede Rasterzelle gibt ihre Fracht an den tiefsten Nachbarn weiter, und unterwegs summieren sich die Frachten. Das ist Abflussakkumulation, gewichtet mit Schadstoffen statt mit Wasser. Der Fluss wird hier mit jeder Quelle oberhalb breiter."),
@@ -358,13 +385,13 @@
           kinds.forEach(function (k) { s.show(k.row, 1 - ease(t, 0, 0.4)); });
           grid.forEach(function (c, i) { var a = 0.9 + order[i] * 0.8, on = ease(t, a, a + 0.4); s.show(c.g, ease(t, 0.3, 0.8)); s.show(c.f, on); c.t.textContent = on > 0.5 ? load[i] : 1; s.show(c.t, ease(t, 0.4, 0.9)); });
           arrows.forEach(function (a, i) { if (a) s.show(a, ease(t, 0.9 + order[i] * 0.8 + 0.2, 0.9 + order[i] * 0.8 + 0.6)); });
-          loads(far * (1 - ease(t, 4, 8.6)), 1); flow(t, ease(t, 8, 8.8) * 0.9);
+          read(p3, t, 4.4); loads(far * (1 - ease(t, 4, 8.6)), 1); flow(t, ease(t, 8, 8.8) * 0.9);
         } },
       { title: L("Farmland adds up", "Ackerland summiert sich"), d: 9, text: L("Fertilizer has no pipe and no address. Calculated for every hectare, the small contributions meet in the river: about 338 tons of nitrogen from land use reach the sea each year. This is the result map of the thesis.", "Dünger hat kein Rohr und keine Adresse. Für jeden Hektar berechnet, treffen sich die kleinen Beiträge im Fluss: Rund 338 Tonnen Stickstoff aus der Landnutzung erreichen jedes Jahr das Meer. Das ist die Ergebniskarte der Arbeit."),
         draw: function (t) {
           var x = ease(t, 0.3, 1.6); s.show(white); s.show(map, 1); s.show(map2, x); s.path([0, "whole", 3, "whole", 4.4, "mouth"]); s.draw(edge, 1, 0.6 * (1 - x)); pins(1 - ease(t, 0, 0.5)); loads(0, 1 - ease(t, 0, 0.6));
           head(num(Math.round(338 * ease(t, 2, 6.2))) + " t", L("nitrogen from land use per year", "Stickstoff aus der Landnutzung pro Jahr"), ease(t, 0.8, 1.4)); key.forEach(function (k, i) { s.show(k, ease(t, 2 + i * 0.8, 2.4 + i * 0.8)); });
-          sea.setAttribute("r", 20 + 7 * Math.sin(t * 4)); s.show(sea, ease(t, 6.2, 6.6));
+          read(p4, t, 5.4); sea.setAttribute("r", 20 + 7 * Math.sin(t * 4)); s.show(sea, ease(t, 6.2, 6.6));
           trunk.forEach(function (q, i) { var u = ease(t, [2.2, 3.4, 5][i], [3.5, 5.1, 6.2][i]); s.draw(q[0], u, 0.9); s.draw(q[1], u); });
         } }
     ];

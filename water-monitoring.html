@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KIT M.Sc. Master's Thesis, Okan Turhan</title>
+<title>Supporting Water Monitoring with DEM-Derived Catchments, Okan Turhan</title>
 <meta name="description" content="Master's thesis at KIT: catchments, elevation models and sensor series in one PostgreSQL database with PostGIS and TimescaleDB.">
 <link rel="alternate" hreflang="de" href="de/water-monitoring.html">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -29,9 +29,9 @@
 
 <main class="wrap" id="main">
 <div class="page-head">
-  <img class="logo" src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology"><h1>KIT M.Sc. Master's Thesis</h1>
-  <p class="role">Supporting Water Monitoring with DEM-Derived Catchments, INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</p>
-  <p class="where">Karlsruhe Institute of Technology (KIT), Geodetic Institute, September 2026, grade 1.0</p>
+  <img class="logo" src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology"><h1 class="long" lang="en">Supporting Water Monitoring with DEM-Derived Catchments</h1>
+  <p class="role">INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</p>
+  <p class="where">Master's thesis, Karlsruhe Institute of Technology, Geodetic Institute, September 2026, grade 1.0</p>
 </div>
 
 <div class="article">
@@ -43,12 +43,7 @@
   </dl>
 
   <figure class="tour" id="story-kit" data-label="Animated summary of the thesis on the map of the Nagold catchment">
-        <div class="stage"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output></output>
-        </div>
-        <figcaption>Maps: Okan Turhan, ArcGIS Pro, 2026. Imagery: Earthstar Geographics; Microsoft, Vantor. Sensor curves are schematic.</figcaption>
+        <div class="stage"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="story-kit-note" aria-label="Explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="story-kit-note"><p class="sources">Maps: Okan Turhan, ArcGIS Pro, 2026. Imagery: Earthstar Geographics; Microsoft, Vantor. Sensor curves are schematic.</p></div></div></div>
       </figure>
 
   <h2>The problem</h2>
@@ -116,7 +111,7 @@ ORDER  BY month;</code></pre>
   </figure>
 
   <h2>Metadata that stays correct</h2>
-  <p>INSPIRE metadata is often written by hand after the work is done. Here every required element is a column, and the ISO 19139 record is the result of a query. The first validation round found five errors. I corrected the content in the database and the export query, so every later export is correct too. In the second round both records I tested, elevation and monitoring stations, passed all 39 tests.</p>
+  <p>INSPIRE metadata is often written by hand after the work is done. Here every required element is a column, and the ISO 19139 record is the result of a query. A change is made once, in the database, and every later export carries it. Both records I tested, elevation and monitoring stations, passed all 39 tests of the INSPIRE Reference Validator.</p>
   <p>The work covers data and metadata. Publishing them as web services would be the next step, and the tables already carry the identifiers it needs.</p>
 
   <h2>What the checks caught</h2>
@@ -133,10 +128,11 @@ ORDER  BY month;</code></pre>
     <li>SRTM GL1: NASA and USGS, through OpenTopography. ASTER GDEM V3: NASA and METI</li>
   </ul>
 
-  <div class="next"><a href="index.html#projects">All projects</a><a href="pollution-loads.html">Next: Tracing pollution loads through a river basin</a></div>
+  <div class="next"><a href="index.html#projects">All projects</a><a href="pollution-loads.html">Next: Tracing Pollution Loads Through a River Basin</a></div>
 </div>
 </main>
 <script src="stories.js"></script>
 <script src="figures.js"></script>
+<script src="page.js"></script>
 </body>
 </html>

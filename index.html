@@ -11,6 +11,8 @@
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
+<main class="sheets">
+<div class="sheet hero-sheet">
 <header class="site-head wrap">
   <nav aria-label="Main">
     <a href="#projects">Projects</a>
@@ -26,7 +28,6 @@
   </details>
 </header>
 
-<main>
 <div class="hero wrap">
   <div class="who">
     <div class="portrait">
@@ -43,140 +44,104 @@
     </ul>
   </div>
   <div class="model" id="model">
-    <canvas tabindex="0" role="img" aria-label="Three-dimensional terrain model with rivers, rock layers, villages and fields. Click a river or use the arrow keys to choose a drinking water well. The land that drains to it rises, rain falls, and pollution from upstream travels to the well."></canvas>
+    <canvas tabindex="0" role="img" aria-label="Three-dimensional terrain model with rivers, rock layers and villages. Click a river or use the arrow keys to choose an outlet. The land that drains to it rises, farmland and a factory appear, rain falls, and their pollution travels down the river past the drinking water wells. Plus and minus zoom."></canvas>
     <div class="panel" aria-hidden="true"></div>
-    <p class="ask"><i aria-hidden="true"></i><span><strong>Click any river</strong> to see which land feeds it and what reaches its drinking water. Drag to turn.</span></p>
+    <p class="ask"><i aria-hidden="true"></i><span><strong>Click any river</strong> to raise its catchment. Drag to turn, <span class="fine">scroll to zoom.</span><span class="coarse">use two fingers to zoom.</span></span></p>
+    <div class="tools">
+      <button type="button" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+      <button type="button" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+      <div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="model-note" aria-label="How this works"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="model-note"><strong>How this works</strong><p>Calculated live in your browser with the methods of my two theses: D8 flow direction and flow accumulation for the catchment, the same accumulation weighted with nitrogen for the pollution (5 g per person and day, 9.5 kg per hectare of farmland and year).</p><p>Terrain, rocks, villages, fields, factory and wells are invented. Flow is a simple estimate: 20 mm of rain in one hour, 30 percent runs off. A well counts as polluted once polluted river water passes it. Movement in the rock is drawn much faster than in reality.</p></div></div>
+    </div>
     <output class="sr" aria-live="polite"></output>
   </div>
-  <p class="credit">Calculated live in your browser with the methods of my two theses: D8 flow direction and flow accumulation for the catchment, the same accumulation weighted with nitrogen for the pollution (5 g per person and day, 9.5 kg per hectare of farmland and year). Terrain, rocks, villages and fields are invented. Flow is a simple estimate: 20 mm of rain in one hour, 30 percent runs off.</p>
+  <figure class="profile" id="profile" aria-label="Geological section through the chosen catchment"></figure>
+</div>
 </div>
 
-<section class="band tint" id="projects">
-  <div class="wrap">
-    <h2>Projects</h2>
-
-    <article class="project wide">
-      <div>
-        <div class="branded"><img src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology">
-        <h3><a href="water-monitoring.html">KIT M.Sc. Master's Thesis</a></h3></div>
-        <p class="thesis">Supporting Water Monitoring with DEM-Derived Catchments, INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</p>
-        <p class="where">Remote Sensing and Geoinformatics, 2026, grade 1.0</p>
-      </div>
-      <div>
-        <p>A working prototype that brings all monitoring and spatial data of a river basin into one database you can query: elevation models, geology, land cover, rivers, stations and 1.5 million measurements since 1941. One SQL statement can ask about place and time together.</p>
-        <p>The data is described by European rules (INSPIRE) and ISO standards, and the metadata comes straight from the database. The parts were known before. When I wrote the thesis, I found no open implementation that joins all of them in one system.</p>
-        <p class="more"><a href="water-monitoring.html">See the database and the results</a></p>
-      </div>
-      <figure class="tour" id="story-kit" data-label="Animated summary of the thesis on the map of the Nagold catchment">
-        <div class="stage"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output></output>
-        </div>
-        <figcaption>Maps: Okan Turhan, ArcGIS Pro, 2026. Imagery: Earthstar Geographics; Microsoft, Vantor. Sensor curves are schematic.</figcaption>
+<section class="band tint sheet" id="projects" aria-label="Projects">
+  <article class="project wrap">
+    <img class="crest" src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology">
+    <h2 lang="en"><a href="water-monitoring.html">Supporting Water Monitoring with DEM-Derived Catchments<span class="sr">: </span><small>INSPIRE-Compliant Prototype Implementation Using PostGIS and TimescaleDB</small></a></h2>
+    <p class="where">Master's thesis, Karlsruhe Institute of Technology, Remote Sensing and Geoinformatics, 2026, grade 1.0</p>
+    <p class="about">A working prototype that brings all monitoring and spatial data of a river basin into one database you can query: elevation models, geology, land cover, rivers, stations and 1.5 million measurements since 1941. The data is described by INSPIRE and ISO standards. When I wrote the thesis, I found no other open system that joins all of this. <a href="water-monitoring.html">See the database and the results</a></p>
+    <figure class="tour" id="story-kit" data-label="Animated summary of the thesis on the map of the Nagold catchment">
+        <div class="stage"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="story-kit-note" aria-label="Explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="story-kit-note"><p class="sources">Maps: Okan Turhan, ArcGIS Pro, 2026. Imagery: Earthstar Geographics; Microsoft, Vantor. Sensor curves are schematic.</p></div></div></div>
       </figure>
-    </article>
-
-    <article class="project wide">
-      <div>
-        <h3>HöheBW, elevation data on request</h3>
-        <p class="where">State Office for Geoinformation and Land Development Baden-Württemberg (LGL), 2025 to 2026</p>
-        <p>I designed and built HöheBW, a full-stack web application for the elevation data of the state of Baden-Württemberg. Users choose an area and a time period and export what they need.</p>
-      </div>
-      <div>
-        <p>Three programs work together behind one map: the interface in JavaScript with Leaflet, a Node.js server that queries the PostgreSQL/PostGIS database, and a Python service that processes rasters and point clouds. In the same unit I classified airborne LiDAR point clouds with machine learning.</p>
-        <p>The code belongs to the agency and is not public. I am happy to explain the architecture in a conversation.</p>
-      </div>
-      <figure class="tour" id="hoehebw">
-        <div class="stage"><img src="assets/hoehebw/zoom.webp" width="1920" height="993" loading="lazy" alt="HöheBW with a map of one-kilometer tiles and the panel for selection and download"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output aria-live="polite"></output>
-          <div class="controls">
-            <button type="button" data-clear hidden>Clear</button>
-            <button type="button" data-draw aria-pressed="false">Draw your own area</button>
-          </div>
-        </div>
-        <figcaption>Screens of the real application, shortened to the main steps. Pointer, outlines and tiles are drawn on top. Application: LGL Baden-Württemberg. Map: © basemap.de / BKG.</figcaption>
-      </figure>
-    </article>
-
-    <article class="project wide">
-      <div>
-        <h3><a href="pollution-loads.html">Tracing pollution loads through a river basin</a></h3>
-        <p class="where">Master's thesis, Dokuz Eylül University, Izmir, 2023</p>
-        <p>Basin plans often report diffuse pollution as one number per sub-basin, which does not show where to act.</p>
-      </div>
-      <div>
-        <p>I calculated it for every hectare of a 631 km² basin on the Aegean coast and followed each load downstream to the sea.</p>
-        <p class="more"><a href="pollution-loads.html">See the method and the maps</a></p>
-      </div>
-      <figure class="tour" id="story-deu" data-label="Animated summary of the thesis on the map of the Güzelhisar basin">
-        <div class="stage"></div>
-        <ol class="steps"></ol>
-        <div class="tour-foot">
-          <output></output>
-        </div>
-        <figcaption>Maps: Okan Turhan, ArcGIS, 2022. Land use: CORINE Land Cover 2018, Copernicus. Line widths show the number of sources upstream.</figcaption>
-      </figure>
-    </article>
-  </div>
+  </article>
 </section>
 
-<section class="band">
+<section class="band sheet" id="hoehebw-sheet">
+  <article class="project wrap">
+    <h2>HöheBW, Elevation Data on Request</h2>
+    <p class="where">State Office for Geoinformation and Land Development Baden-Württemberg (LGL), 2025 to 2026</p>
+    <p class="about">I designed and built this full-stack web application over a year and a half. Today it runs on government servers and is in active use. Users choose an area and a period and export the elevation data of the state. A map in JavaScript, a Node.js server, a PostgreSQL/PostGIS database and a Python service work together behind it. The code belongs to the agency and is not public.</p>
+    <figure class="tour" id="hoehebw">
+      <div class="stage"><img src="assets/hoehebw/zoom.webp" width="1920" height="993" loading="lazy" alt="HöheBW with a map of one-kilometer tiles and the panel for selection and download"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="hoehebw-note" aria-label="Explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="hoehebw-note"><p class="sources">Screens of the real application, shortened to the main steps. Pointer, outlines and tiles are drawn on top. Application: LGL Baden-Württemberg. Map: © basemap.de / BKG.</p></div></div></div>
+    </figure>
+  </article>
+</section>
+
+<section class="band tint sheet" id="pollution-sheet">
+  <article class="project wrap">
+    <img class="crest round" src="assets/deu-logo.webp" width="448" height="446" alt="Logo of Dokuz Eylül University">
+    <h2><a href="pollution-loads.html">Tracing Pollution Loads Through a River Basin</a></h2>
+    <p class="where">Master's thesis, Dokuz Eylül University, Geographical Information Systems, Izmir, 2023</p>
+    <p class="about">Basin plans often report diffuse pollution as one number per sub-basin, which does not show where to act. I calculated it for every hectare of a 631 km² basin on the Aegean coast and followed each load downstream to the sea. <a href="pollution-loads.html">See the method and the maps</a></p>
+    <figure class="tour" id="story-deu" data-label="Animated summary of the thesis on the map of the Güzelhisar basin">
+        <div class="stage"><div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="story-deu-note" aria-label="Explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="story-deu-note"><p class="sources">Maps: Okan Turhan, ArcGIS, 2022. Land use: CORINE Land Cover 2018, Copernicus. Line widths show the number of sources upstream.</p></div></div></div>
+      </figure>
+  </article>
+</section>
+
+<section class="band sheet" id="skills-sheet">
   <div class="wrap">
     <h2>Skills and where I used them</h2>
     <div class="skillmap" id="skills">
       <svg aria-hidden="true"></svg>
-      <ul class="skill-list"><li data-p="0 1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg><b>PostgreSQL, PostGIS, SQL</b><span class="sr"> (KIT thesis, HöheBW and LiDAR)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg><b>TimescaleDB, time series</b><span class="sr"> (KIT thesis)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg><b>INSPIRE, ISO metadata</b><span class="sr"> (KIT thesis)</span></li><li data-p="0 2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg><b>ArcGIS, ModelBuilder</b><span class="sr"> (KIT thesis, Pollution loads)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg><b>QGIS, GDAL</b><span class="sr"> (KIT thesis)</span></li><li data-p="0 2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg><b>Terrain and catchments</b><span class="sr"> (KIT thesis, Pollution loads)</span></li></ul>
+      <ul class="skill-list"><li data-p="0 1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg><b>PostgreSQL, PostGIS, SQL</b><span class="sr"> (KIT thesis, HöheBW and LiDAR)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg><b>TimescaleDB, time series</b><span class="sr"> (KIT thesis)</span></li><li data-p="0 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg><b>INSPIRE, ISO metadata</b><span class="sr"> (KIT thesis, River basin plans)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg><b>Water Framework Directive</b><span class="sr"> (KIT thesis, Pollution loads, River basin plans)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg><b>ArcGIS, ModelBuilder</b><span class="sr"> (KIT thesis, Pollution loads, River basin plans)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg><b>Terrain and catchments</b><span class="sr"> (KIT thesis, Pollution loads, River basin plans)</span></li></ul>
       <ul class="places"><li data-i="0" style="--c:#2a78b5"><img src="assets/stories/nagold-thumb.webp" width="320" height="320" loading="lazy" alt=""><b>KIT thesis</b></li><li data-i="1" style="--c:#b58700"><img src="assets/hoehebw/thumb.webp" width="320" height="320" loading="lazy" alt=""><b>HöheBW and LiDAR</b></li><li data-i="2" style="--c:#b04a8f"><img src="assets/stories/guzelhisar-thumb.webp" width="320" height="320" loading="lazy" alt=""><b>Pollution loads</b></li><li data-i="3" style="--c:#3f8a3c"><img src="assets/basins.svg" width="320" height="320" loading="lazy" alt=""><b>River basin plans</b></li></ul>
-      <ul class="skill-list right"><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg><b>Python, Flask, Rasterio</b><span class="sr"> (HöheBW and LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg><b>JavaScript, Leaflet, Node.js</b><span class="sr"> (HöheBW and LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg><b>LiDAR, machine learning</b><span class="sr"> (HöheBW and LiDAR)</span></li><li data-p="0 2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg><b>Water Framework Directive</b><span class="sr"> (KIT thesis, Pollution loads, River basin plans)</span></li><li data-p="3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg><b>Hydrogeology, field data</b><span class="sr"> (River basin plans)</span></li></ul>
+      <ul class="skill-list right"><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg><b>QGIS, GDAL</b><span class="sr"> (KIT thesis)</span></li><li data-p="0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M6.500 9l3.500 3-3.500 3M12 15.500h5"/></svg><b>Scripted data imports</b><span class="sr"> (KIT thesis)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg><b>Python, Flask, Rasterio</b><span class="sr"> (HöheBW and LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg><b>JavaScript, Leaflet, Node.js</b><span class="sr"> (HöheBW and LiDAR)</span></li><li data-p="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg><b>LiDAR, machine learning</b><span class="sr"> (HöheBW and LiDAR)</span></li><li data-p="2 3"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg><b>Hydrogeology, field data</b><span class="sr"> (Pollution loads, River basin plans)</span></li></ul>
     </div>
-    <ul class="skill-cards"><li style="--c:#2a78b5"><img src="assets/stories/nagold-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>KIT thesis</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg>TimescaleDB, time series</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg>INSPIRE, ISO metadata</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg>QGIS, GDAL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Terrain and catchments</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Water Framework Directive</li></ul></div></li><li style="--c:#b58700"><img src="assets/hoehebw/thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>HöheBW and LiDAR</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg>Python, Flask, Rasterio</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg>JavaScript, Leaflet, Node.js</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg>LiDAR, machine learning</li></ul></div></li><li style="--c:#b04a8f"><img src="assets/stories/guzelhisar-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>Pollution loads</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Terrain and catchments</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Water Framework Directive</li></ul></div></li><li style="--c:#3f8a3c"><img src="assets/basins.svg" width="320" height="320" loading="lazy" alt=""><div><b>River basin plans</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Water Framework Directive</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg>Hydrogeology, field data</li></ul></div></li></ul>
+    <ul class="skill-cards"><li style="--c:#2a78b5"><img src="assets/stories/nagold-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>KIT thesis</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 16.500l3.500-6 3.500 4 3.500-9 3 6.500 2-3 3.500 5M2.500 21h19"/></svg>TimescaleDB, time series</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg>INSPIRE, ISO metadata</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Water Framework Directive</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Terrain and catchments</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.500 5L12 13 2.500 8zM2.500 12.200L12 17.200l9.500-5M2.500 16.300L12 21.300l9.500-5"/></svg>QGIS, GDAL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M6.500 9l3.500 3-3.500 3M12 15.500h5"/></svg>Scripted data imports</li></ul></div></li><li style="--c:#b58700"><img src="assets/hoehebw/thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>HöheBW and LiDAR</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.500" ry="2.800"/><path d="M4.500 5v14c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800V5M4.500 12c0 1.500 3.400 2.800 7.500 2.800s7.500-1.300 7.500-2.800"/></svg>PostgreSQL, PostGIS, SQL</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-5.500 6L8 18M16 6l5.500 6L16 18M13.800 4l-3.600 16"/></svg>Python, Flask, Rasterio</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4" width="19" height="16" rx="2"/><path d="M2.500 8.500h19M12 18s-3.200-2.700-3.200-4.700a3.200 3.200 0 0 1 6.400 0c0 2-3.200 4.700-3.200 4.700z"/></svg>JavaScript, Leaflet, Node.js</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.500c4-6 6.500 1 10-4s5-3 8-6"/><path class="dots" d="M4 13h.01M7.500 10h.01M11 12h.01M14 8h.01M17 5h.01M10 6.500h.01M6 6h.01M20.500 5.500h.01M14 4h.01"/></svg>LiDAR, machine learning</li></ul></div></li><li style="--c:#b04a8f"><img src="assets/stories/guzelhisar-thumb.webp" width="320" height="320" loading="lazy" alt=""><div><b>Pollution loads</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Water Framework Directive</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Terrain and catchments</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg>Hydrogeology, field data</li></ul></div></li><li style="--c:#3f8a3c"><img src="assets/basins.svg" width="320" height="320" loading="lazy" alt=""><div><b>River basin plans</b><ul><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500h9.500L19 7v14.500H5zM14.500 2.500V7H19M8.500 14l2.500 2.700 4.700-5.500"/></svg>INSPIRE, ISO metadata</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.800s6.800 7.300 6.800 11.800a6.800 6.800 0 0 1-13.600 0C5.200 10.100 12 2.800 12 2.800zM9 15.500a3.200 3.200 0 0 0 3 2.700"/></svg>Water Framework Directive</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="6.500" height="5" rx="1"/><rect x="15.500" y="4" width="6.500" height="5" rx="1"/><rect x="8.800" y="15.500" width="6.500" height="5" rx="1"/><path d="M8.500 6.500h7M18.700 9v3.500H12v3"/></svg>ArcGIS, ModelBuilder</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19.500L8.500 7l4 7 2.800-4.500L22 19.500zM6.700 10.500l1.800 1.500 1.700-1.800"/></svg>Terrain and catchments</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 8c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 13.500c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M2.500 19c3-2.500 6 1.500 9.500 0s6.500-1.500 9.500 0M15.500 2.500v14.500M13.500 2.500h4"/></svg>Hydrogeology, field data</li></ul></div></li></ul>
   </div>
 </section>
 
-<section class="band tint" id="experience">
+<section class="band tint sheet" id="experience">
   <div class="wrap">
     <h2>Experience</h2>
     <ol class="river">
-      <li>
-        <div class="scene"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e3eef7"/><path d="M0 118C30 96 52 112 78 100S128 70 156 92s50 22 84 4V150H0z" fill="#9dbb84"/><path d="M0 126C34 108 60 122 92 112s60-18 84-4 40 10 64 2V150H0z" fill="#7da267"/><g class="x-fly"><path d="M0 0L-19 92H19z" fill="#e2482d" opacity=".22"/><path d="M-19 92L0 0L19 92" fill="none" stroke="#e2482d" stroke-width="1.200" opacity=".7"/><path d="M-15-3h24l7 3-7 3h-24zM-3-3l-7-11h5l11 11zM-3 3l-7 11h5L6 3zM-14-3l-4-6h4l4 6z" fill="#1f3864"/></g><g class="x-pts" fill="#c93a1f"><circle cx="8" cy="113" r="1.800" style="--d:0.00"/><circle cx="13" cy="119" r="1.800" style="--d:0.02"/><circle cx="18" cy="118" r="1.800" style="--d:0.04"/><circle cx="23" cy="108" r="1.800" style="--d:0.07"/><circle cx="28" cy="115" r="1.800" style="--d:0.09"/><circle cx="33" cy="113" r="1.800" style="--d:0.11"/><circle cx="38" cy="104" r="1.800" style="--d:0.13"/><circle cx="43" cy="111" r="1.800" style="--d:0.15"/><circle cx="48" cy="111" r="1.800" style="--d:0.17"/><circle cx="53" cy="102" r="1.800" style="--d:0.20"/><circle cx="58" cy="110" r="1.800" style="--d:0.22"/><circle cx="63" cy="110" r="1.800" style="--d:0.24"/><circle cx="68" cy="102" r="1.800" style="--d:0.26"/><circle cx="73" cy="111" r="1.800" style="--d:0.28"/><circle cx="78" cy="112" r="1.800" style="--d:0.30"/><circle cx="83" cy="104" r="1.800" style="--d:0.33"/><circle cx="88" cy="113" r="1.800" style="--d:0.35"/><circle cx="93" cy="115" r="1.800" style="--d:0.37"/><circle cx="98" cy="108" r="1.800" style="--d:0.39"/><circle cx="103" cy="117" r="1.800" style="--d:0.41"/><circle cx="108" cy="117" r="1.800" style="--d:0.43"/><circle cx="113" cy="110" r="1.800" style="--d:0.46"/><circle cx="118" cy="118" r="1.800" style="--d:0.48"/><circle cx="123" cy="118" r="1.800" style="--d:0.50"/><circle cx="128" cy="109" r="1.800" style="--d:0.52"/><circle cx="133" cy="118" r="1.800" style="--d:0.54"/><circle cx="138" cy="119" r="1.800" style="--d:0.57"/><circle cx="143" cy="112" r="1.800" style="--d:0.59"/><circle cx="148" cy="123" r="1.800" style="--d:0.61"/><circle cx="153" cy="125" r="1.800" style="--d:0.63"/><circle cx="158" cy="120" r="1.800" style="--d:0.65"/><circle cx="163" cy="131" r="1.800" style="--d:0.67"/><circle cx="168" cy="134" r="1.800" style="--d:0.70"/><circle cx="173" cy="127" r="1.800" style="--d:0.72"/><circle cx="178" cy="137" r="1.800" style="--d:0.74"/><circle cx="183" cy="137" r="1.800" style="--d:0.76"/><circle cx="188" cy="129" r="1.800" style="--d:0.78"/><circle cx="193" cy="137" r="1.800" style="--d:0.80"/><circle cx="198" cy="136" r="1.800" style="--d:0.83"/><circle cx="203" cy="127" r="1.800" style="--d:0.85"/><circle cx="208" cy="134" r="1.800" style="--d:0.87"/><circle cx="213" cy="133" r="1.800" style="--d:0.89"/><circle cx="218" cy="123" r="1.800" style="--d:0.91"/><circle cx="223" cy="130" r="1.800" style="--d:0.93"/><circle cx="228" cy="128" r="1.800" style="--d:0.96"/><circle cx="233" cy="118" r="1.800" style="--d:0.98"/></g></svg></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2025 to 2026</p><h3>Working student, geoinformation</h3><p class="where">State Office for Geoinformation and Land Development Baden-Württemberg (LGL), Karlsruhe</p><p>Remote sensing unit: HöheBW web application and LiDAR classification.</p></div>
-      </li>
-      <li>
-        <div class="scene"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e3eef7"/><path d="M0 58C40 44 70 60 110 56s80-22 130-8V150H0z" fill="#d8b98a"/><path d="M0 104C40 96 80 110 120 104s80-10 120-4V150H0z" fill="#b7a08c"/><path d="M0 134c60-8 120 6 240-4V150H0z" fill="#8c7f86"/><g class="x-table"><path d="M0 80C40 74 80 84 120 82s80-10 120-6V103C200 100 160 104 120 104S40 97 0 104z" fill="#4f9bd3" opacity=".62"/><path d="M0 80C40 74 80 84 120 82s80-10 120-6" fill="none" stroke="#1c6aa6" stroke-width="2" stroke-dasharray="7 5"/></g><g class="x-rain" stroke="#2a78b5" stroke-width="1.800" stroke-linecap="round"><path d="M30 10v9M62 4v9M94 14v9M190 6v9M222 14v9M158 12v9"/></g><path d="M128 34h16v22h-16z" fill="#fff" stroke="#1f3864" stroke-width="2"/><path d="M124 35l12-11 12 11z" fill="#b5652a"/><path d="M136 56v58" stroke="#fff" stroke-width="7"/><path d="M136 56v58" stroke="#1f3864" stroke-width="3"/><path class="x-up" d="M136 112V58" stroke="#5db4ee" stroke-width="3" stroke-dasharray="5 7"/></svg></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2018 to 2022</p><h3>Senior Engineer and GIS Specialist</h3><p class="where">Mavi Nokta Groundwater Engineering, Turkey</p><p>Groundwater studies, databases and maps for river basin management plans in four of the country's 26 river basins, including Marmara with the Istanbul metropolitan area.</p></div>
-      </li>
-      <li>
-        <div class="scene"><svg viewBox="0 0 240 150" aria-hidden="true"><rect width="240" height="150" fill="#e3eef7"/><path d="M0 40C30 62 60 100 96 116h144V150H0z" fill="#a98f74"/><path d="M0 40C30 62 60 100 96 116" fill="none" stroke="#6f8f58" stroke-width="5"/><clipPath id="dam-c"><path d="M0 40C30 62 60 100 96 116H150V20H0z"/></clipPath><g clip-path="url(#dam-c)"><rect class="x-lake" x="0" y="58" width="150" height="80" fill="#4f9bd3"/></g><path d="M138 46h14l34 72h-62z" fill="#e9e4d8" stroke="#1f3864" stroke-width="2" stroke-linejoin="round"/><path d="M134 46h22" stroke="#1f3864" stroke-width="4" stroke-linecap="round"/><path class="x-out" d="M182 112c14 2 22 4 58 4" fill="none" stroke="#4f9bd3" stroke-width="5" stroke-dasharray="12 7"/><path d="M0 130h240M0 141h240" stroke="#8d755d" stroke-width="1.500" stroke-dasharray="14 6"/><path d="M212 116V84l-9 32M212 84l9 32" fill="none" stroke="#1f3864" stroke-width="2.500"/><path class="x-drill" d="M212 92v54" stroke="#b5652a" stroke-width="3" stroke-dasharray="6 4"/></svg></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2012 to 2018</p><h3>Database Geologist</h3><p class="where">Alfar Project, Turkey</p><p>Geological exploration, mapping and databases for more than 30 dam, pond and irrigation projects. Led teams of about six people.</p></div>
-      </li>
-    </ol>
-    <h2>Education</h2>
-    <ol class="river edu">
-      <li>
-        <div class="plate"><img src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2026</p><h3>M.Sc. Remote Sensing and Geoinformatics</h3><p class="where">Karlsruhe Institute of Technology (KIT)</p><p>Final grade of the thesis: 1.0</p></div>
-      </li>
-      <li>
-        <div class="plate"><span class="plate-text"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1.500 9 12 14l10.500-5zM6 11.200V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.800M22.500 9v6"/></svg>Dokuz Eylül University</span></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2023</p><h3>M.Sc. Geographical Information Systems</h3><p class="where">Dokuz Eylül University, Izmir</p></div>
-      </li>
-      <li>
-        <div class="plate"><span class="plate-text"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L1.500 9 12 14l10.500-5zM6 11.200V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.800M22.500 9v6"/></svg>Dokuz Eylül University</span></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
-        <div class="what"><p class="when">2012</p><h3>B.Sc. Geological Engineering</h3><p class="where">Dokuz Eylül University, Izmir</p><p>Recognized in Germany, entitled to use the professional title Ingenieur.</p></div>
-      </li>
+      <li><p class="when">2025 to 2026</p><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><h3>Working student, geoinformation</h3><p class="where">State Office for Geoinformation and Land Development Baden-Württemberg (LGL), Karlsruhe</p><p>Remote sensing unit: HöheBW web application and LiDAR classification.</p></div></li>
+      <li><p class="when">2018 to 2022</p><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><h3>Senior Engineer and GIS Specialist</h3><p class="where">Mavi Nokta Groundwater Engineering, Turkey</p><p>Groundwater studies, databases and maps for river basin management plans in four of the country's 26 river basins, including Marmara with the Istanbul metropolitan area.</p></div></li>
+      <li><p class="when">2012 to 2018</p><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><h3>Database Geologist</h3><p class="where">Alfar Project, Turkey</p><p>Geological exploration, mapping and databases for more than 30 dam, pond and irrigation projects. Led teams of about six people.</p></div></li>
     </ol>
   </div>
 </section>
-</main>
 
-<footer class="site-foot wrap" id="contact">
+<section class="band sheet" id="education">
+  <div class="wrap">
+    <h2>Education</h2>
+    <ol class="river edu">
+      <li><div class="school"><img src="assets/kit-logo.webp" width="471" height="235" alt="Logo of the Karlsruhe Institute of Technology"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><p class="when">2026</p><h3>M.Sc. Remote Sensing and Geoinformatics</h3><p class="where">Karlsruhe Institute of Technology (KIT)</p><p>Final grade of the thesis: 1.0</p></div></li>
+      <li><div class="school"><img class="seal" src="assets/deu-logo.webp" width="448" height="446" alt="Logo of Dokuz Eylül University"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><p class="when">2023</p><h3>M.Sc. Geographical Information Systems</h3><p class="where">Dokuz Eylül University, Izmir</p></div></li>
+      <li><div class="school"><img class="seal" src="assets/deu-logo.webp" width="448" height="446" alt="Logo of Dokuz Eylül University"></div><span class="bed" aria-hidden="true"><svg viewBox="0 0 60 100" preserveAspectRatio="none"><path class="bank" d="M30 0C10 30 50 70 30 100"/><path class="stream" d="M30 0C10 30 50 70 30 100"/></svg></span>
+        <div class="what"><p class="when">2012</p><h3>B.Sc. Geological Engineering</h3><p class="where">Dokuz Eylül University, Izmir</p><p>Recognized in Germany, entitled to use the professional title Ingenieur.</p></div></li>
+    </ol>
+  </div>
+</section>
+<footer class="band tint sheet site-foot" id="contact">
+  <div class="wrap">
   <h2>Contact</h2>
+  <p class="invite">If you would like to work with me, write to me at this address.</p>
   <p class="mail"><a href="mailto:turhan.o.1989@gmail.com">turhan.o.1989@gmail.com</a></p>
   <p class="small">© 2026 Okan Turhan. This site sets no cookies and loads nothing from other servers.</p>
+  </div>
 </footer>
+</main>
 <script src="terrain-data.js"></script>
 <script src="terrain.js"></script>
 <script src="stories.js"></script>
