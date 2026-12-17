@@ -8,7 +8,7 @@
 <link rel="alternate" hreflang="de" href="de/water-monitoring.html">
 <link rel="alternate" hreflang="tr" href="tr/water-monitoring.html">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -71,7 +71,7 @@
   <figure class="schema-figure">
     <div id="schema"></div>
     <figcaption id="schema-info"></figcaption>
-    <p class="credit">Select a table to view its content; linked tables are outlined in ochre. The main tables of the thesis database are shown. The <code>base</code> schema also contains rivers, land cover, geology, population and roads.</p>
+    <p class="credit">Select a table to view its content; linked tables are outlined in plum. The main tables of the thesis database are shown. The <code>base</code> schema also contains rivers, land cover, geology, population and roads.</p>
   </figure>
   <p>The table design follows one rule: different objects are stored in separate tables, different dates or methods in columns. Two land cover surveys therefore share one table, as do the four versions of the catchment derived from the elevation models.</p>
 
@@ -88,17 +88,21 @@ GROUP  BY month
 ORDER  BY month;</code></pre>
   <p>The query is shown in simplified form. In the thesis it uses a daily aggregate and returns twelve monthly means between 2.06 and 7.47&nbsp;m³/s from six stations. Three further analyses, on nitrate, low flow and the elevation models, were carried out in the same way, each with a single query.</p>
 
+  <h2>59 questions, 59 answers</h2>
+  <p>Appendix B of the thesis documents 59 questions on the river basin, from its area to the INSPIRE themes of the datasets. Each one is answered with an SQL statement directly from the database, 53 of them in less than one second. These answers show that the prototype works. A selection:</p>
+  <dl class="qa"><div><dt><b>1.2</b> How large is the study area?</dt><dd>1,143.57&nbsp;km²</dd></div><div><dt><b>1.15</b> How long is the river network?</dt><dd>866.4&nbsp;km</dd></div><div><dt><b>1.27</b> How many observations are stored?</dt><dd>1,478,789 from 73 stations</dd></div><div><dt><b>1.30</b> How long is the longest record?</dt><dd>84 years, discharge at Nagold and Calw</dd></div><div><dt><b>1.46</b> Which nitrate samples exceed 50&nbsp;mg/l?</dt><dd>none of 1,494 samples</dd></div><div><dt><b>1.47</b> What covers the land?</dt><dd>48.2% forest, 21.4% arable land</dd></div><div><dt><b>1.49</b> How many people live in the area?</dt><dd>429,554</dd></div><div><dt><b>1.56</b> How well does the derived boundary fit?</dt><dd>99.25% overlap (LGL, 30&nbsp;m)</dd></div></dl>
+
   <h2>Comparison of four elevation models</h2>
   <p>The Nagold catchment was delineated four times with identical settings, and each result was compared with the boundary published by the state authority. The bars show the area that differs from this boundary.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Comparison of four elevation models">
-    <table class="bars" style="--miss:#b5652a; --add:#2a78b5">
+    <table class="bars" style="--miss:#8c2f5f; --add:#2a78b5">
       <caption class="sr">Area missed, area added, net difference in total area and overlap with the official boundary for four elevation models</caption>
       <thead><tr><th scope="col">Elevation model</th><th scope="col" class="miss">Omitted area, km²</th><th scope="col" class="add">Additional area, km²</th><th scope="col" class="num">Total area off by, km²</th><th scope="col" class="num">Overlap (IoU)</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Laser scanning, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4.39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4.26</span></td><td class="num">−0.13</td><td class="num">0.9925</td></tr>
-        <tr><th scope="row">Laser scanning, 10&nbsp;m</th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5.38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4.07</span></td><td class="num">−1.31</td><td class="num">0.9918</td></tr>
-        <tr><th scope="row">SRTM radar, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10.07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10.21</span></td><td class="num">+0.14</td><td class="num">0.9824</td></tr>
-        <tr><th scope="row">ASTER stereo, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14.53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12.79</span></td><td class="num">−1.73</td><td class="num">0.9764</td></tr>
+        <tr><th scope="row">LGL DGM1, 30&nbsp;m<small class="src">LGL Baden-Württemberg, airborne laser scanning (ALS)</small></th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4.39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4.26</span></td><td class="num">−0.13</td><td class="num">0.9925</td></tr>
+        <tr><th scope="row">LGL DGM1, 10&nbsp;m<small class="src">LGL Baden-Württemberg, airborne laser scanning (ALS)</small></th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5.38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4.07</span></td><td class="num">−1.31</td><td class="num">0.9918</td></tr>
+        <tr><th scope="row">SRTM GL1, 30&nbsp;m<small class="src">NASA/USGS, radar, from OpenTopography</small></th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10.07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10.21</span></td><td class="num">+0.14</td><td class="num">0.9824</td></tr>
+        <tr><th scope="row">ASTER GDEM V3, 30&nbsp;m<small class="src">NASA/METI, stereo images, from NASA LP DAAC</small></th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14.53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12.79</span></td><td class="num">−1.73</td><td class="num">0.9764</td></tr>
       </tbody>
     </table>
   </div>
@@ -130,9 +134,9 @@ ORDER  BY month;</code></pre>
   <div class="next"><a href="index.html#projects">All projects</a><a href="pollution-loads.html">Next: Assessment of Pollution Loads by Using GIS Based Mass Balance Approaches</a></div>
 </div>
 </main>
-<script src="stories.js?v=10"></script>
-<script src="figures.js?v=10"></script>
-<script src="page.js?v=10"></script>
-<script src="ground.js?v=10"></script>
+<script src="stories.js?v=12"></script>
+<script src="figures.js?v=12"></script>
+<script src="page.js?v=12"></script>
+<script src="ground.js?v=12"></script>
 </body>
 </html>

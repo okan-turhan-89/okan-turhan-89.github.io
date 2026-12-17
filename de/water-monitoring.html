@@ -8,7 +8,7 @@
 <link rel="alternate" hreflang="en" href="../water-monitoring.html">
 <link rel="alternate" hreflang="tr" href="../tr/water-monitoring.html">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=10">
+<link rel="stylesheet" href="../style.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
@@ -71,7 +71,7 @@
   <figure class="schema-figure">
     <div id="schema"></div>
     <figcaption id="schema-info"></figcaption>
-    <p class="credit">Wählen Sie eine Tabelle, um ihren Inhalt anzuzeigen; verknüpfte Tabellen sind ockerfarben umrandet. Dargestellt sind die Haupttabellen der Datenbank. Das Schema <code>base</code> enthält außerdem Flüsse, Landbedeckung, Geologie, Bevölkerung und Straßen.</p>
+    <p class="credit">Wählen Sie eine Tabelle, um ihren Inhalt anzuzeigen; verknüpfte Tabellen sind pflaumenfarben umrandet. Dargestellt sind die Haupttabellen der Datenbank. Das Schema <code>base</code> enthält außerdem Flüsse, Landbedeckung, Geologie, Bevölkerung und Straßen.</p>
   </figure>
   <p>Das Tabellendesign folgt einer Regel: Unterschiedliche Objekte stehen in eigenen Tabellen, unterschiedliche Zeitpunkte oder Methoden in Spalten. Zwei Landbedeckungserhebungen teilen sich daher eine Tabelle, ebenso die vier aus den Höhenmodellen abgeleiteten Fassungen des Einzugsgebiets.</p>
 
@@ -88,17 +88,21 @@ GROUP  BY month
 ORDER  BY month;</code></pre>
   <p>Die Abfrage ist vereinfacht dargestellt. In der Arbeit nutzt sie ein Tagesaggregat und liefert zwölf Monatsmittel zwischen 2,06 und 7,47&nbsp;m³/s aus sechs Messstellen. Drei weitere Auswertungen zu Nitrat, Niedrigwasser und Höhenmodellen wurden ebenso mit je einer Abfrage durchgeführt.</p>
 
+  <h2>59 Fragen, 59 Antworten</h2>
+  <p>Anhang B der Arbeit dokumentiert 59 Fragen zum Flussgebiet, von der Fläche bis zu den INSPIRE-Themen der Datensätze. Jede wird mit einer SQL-Anweisung direkt aus der Datenbank beantwortet, 53 davon in weniger als einer Sekunde. Diese Antworten zeigen, dass der Prototyp funktioniert. Eine Auswahl:</p>
+  <dl class="qa"><div><dt><b>1.2</b> Wie groß ist das Untersuchungsgebiet?</dt><dd>1.143,57&nbsp;km²</dd></div><div><dt><b>1.15</b> Wie lang ist das Gewässernetz?</dt><dd>866,4&nbsp;km</dd></div><div><dt><b>1.27</b> Wie viele Beobachtungen sind gespeichert?</dt><dd>1.478.789 von 73 Messstellen</dd></div><div><dt><b>1.30</b> Wie lang ist die längste Messreihe?</dt><dd>84 Jahre, Abfluss in Nagold und Calw</dd></div><div><dt><b>1.46</b> Welche Nitratproben übersteigen 50&nbsp;mg/l?</dt><dd>keine von 1.494 Proben</dd></div><div><dt><b>1.47</b> Wie ist das Land bedeckt?</dt><dd>48,2&nbsp;% Wald, 21,4&nbsp;% Ackerland</dd></div><div><dt><b>1.49</b> Wie viele Menschen leben im Gebiet?</dt><dd>429.554</dd></div><div><dt><b>1.56</b> Wie gut passt die abgeleitete Grenze?</dt><dd>99,25&nbsp;% Überlappung (LGL, 30&nbsp;m)</dd></div></dl>
+
   <h2>Vergleich von vier Höhenmodellen</h2>
   <p>Das Einzugsgebiet der Nagold wurde viermal mit identischen Einstellungen abgegrenzt und jedes Ergebnis mit der von der Landesbehörde veröffentlichten Grenze verglichen. Die Balken zeigen die von dieser Grenze abweichende Fläche.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Vergleich von vier Höhenmodellen">
-    <table class="bars" style="--miss:#b5652a; --add:#2a78b5">
+    <table class="bars" style="--miss:#8c2f5f; --add:#2a78b5">
       <caption class="sr">Fehlende Fläche, zusätzliche Fläche, Differenz der Gesamtfläche und Überlappung mit der amtlichen Grenze für vier Höhenmodelle</caption>
       <thead><tr><th scope="col">Höhenmodell</th><th scope="col" class="miss">Nicht erfasste Fläche, km²</th><th scope="col" class="add">Zusätzliche Fläche, km²</th><th scope="col" class="num">Differenz gesamt, km²</th><th scope="col" class="num">Überlappung (IoU)</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Laserscanning, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4,39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4,26</span></td><td class="num">−0,13</td><td class="num">0,9925</td></tr>
-        <tr><th scope="row">Laserscanning, 10&nbsp;m</th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5,38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4,07</span></td><td class="num">−1,31</td><td class="num">0,9918</td></tr>
-        <tr><th scope="row">SRTM, Radar, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10,07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10,21</span></td><td class="num">+0,14</td><td class="num">0,9824</td></tr>
-        <tr><th scope="row">ASTER, Stereo, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14,53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12,79</span></td><td class="num">−1,73</td><td class="num">0,9764</td></tr>
+        <tr><th scope="row">LGL DGM1, 30&nbsp;m<small class="src">LGL Baden-Württemberg, Airborne Laserscanning (ALS)</small></th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4,39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4,26</span></td><td class="num">−0,13</td><td class="num">0,9925</td></tr>
+        <tr><th scope="row">LGL DGM1, 10&nbsp;m<small class="src">LGL Baden-Württemberg, Airborne Laserscanning (ALS)</small></th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5,38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4,07</span></td><td class="num">−1,31</td><td class="num">0,9918</td></tr>
+        <tr><th scope="row">SRTM GL1, 30&nbsp;m<small class="src">NASA/USGS, Radar, über OpenTopography</small></th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10,07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10,21</span></td><td class="num">+0,14</td><td class="num">0,9824</td></tr>
+        <tr><th scope="row">ASTER GDEM V3, 30&nbsp;m<small class="src">NASA/METI, Stereobilder, über NASA LP DAAC</small></th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14,53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12,79</span></td><td class="num">−1,73</td><td class="num">0,9764</td></tr>
       </tbody>
     </table>
   </div>
@@ -130,9 +134,9 @@ ORDER  BY month;</code></pre>
   <div class="next"><a href="index.html#projects">Alle Projekte</a><a href="pollution-loads.html">Weiter: Bewertung von Schadstofffrachten mit GIS-gestützten Massenbilanzansätzen</a></div>
 </div>
 </main>
-<script src="../stories.js?v=10"></script>
-<script src="../figures.js?v=10"></script>
-<script src="../page.js?v=10"></script>
-<script src="../ground.js?v=10"></script>
+<script src="../stories.js?v=12"></script>
+<script src="../figures.js?v=12"></script>
+<script src="../page.js?v=12"></script>
+<script src="../ground.js?v=12"></script>
 </body>
 </html>

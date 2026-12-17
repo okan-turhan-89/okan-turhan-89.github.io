@@ -157,7 +157,7 @@
       q: q, dt: dt, end: Math.max(end, 1.5), peak: q[peak], when: peak * dt, farm: farm, villages: vs, plants: ps, people: people, dirty: dirty, mass: mass,
       windows: [farm ? [ft[Math.floor(ft.length * 0.1)], ft[Math.floor(ft.length * 0.9)] + 1] : null, window(vs.map(function (v) { return t[v.c]; })), window(ps.map(function (v) { return t[v.c]; }))] };
   }
-  var KIND = [[217, 138, 18], [138, 63, 192], [207, 31, 31]]; // farmland, settlements, industry and treatment plant
+  var KIND = [[28, 124, 125], [138, 63, 192], [207, 31, 31]]; // farmland, settlements, industry and treatment plant
   function css(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
 
   /* ---------- Map texture: land cover, contours, rivers ---------- */
@@ -421,7 +421,7 @@
   function polluted() {                                   // river reaches that carry nitrogen, weighted as in the thesis of 2023
     trace = now.cells.filter(function (c) { return acc[c] >= STREAM * 0.7 && now.dirty[c] < 1e8; }).map(function (c) { return reach(c, now.dirty[c], now.mass[c]); });
     now.tail.forEach(function (c, i) { trace.push(reach(c, now.dirty[now.outlet] + now.tt[i], now.mass[now.outlet])); });   // on to the sea, thinned by the water from other valleys
-    function reach(c, at, mass) { var q = mass / acc[c], col = mix([244, 190, 52], [196, 32, 36], (q - 7) / 14); return [c, at, Math.min(1.35, 0.34 + Math.pow(mass, 0.3) * 0.021), col[0] / 255, col[1] / 255, col[2] / 255]; }
+    function reach(c, at, mass) { var q = mass / acc[c], col = mix([240, 176, 214], [150, 18, 96], (q - 7) / 14); return [c, at, Math.min(1.35, 0.34 + Math.pow(mass, 0.3) * 0.021), col[0] / 255, col[1] / 255, col[2] / 255]; }
   }
   function rainfall() {                                   // one thin ribbon per drop
     var o = []; if (clock < 0 || clock > 1.2) return o;
@@ -505,7 +505,7 @@
     var g = canvas.getContext("2d"); if (!g) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0, canvas.width, canvas.height);
     var k = canvas.width / W; g.scale(k, k);
-    if (now) { g.fillStyle = "rgba(31,56,100,0.3)"; now.cells.forEach(function (c) { g.fillRect(c % W, (c / W) | 0, 1.05, 1.05); }); g.fillStyle = "rgba(232,196,96,0.85)"; now.cells.forEach(function (c) { if (field[c]) g.fillRect(c % W, (c / W) | 0, 1.05, 1.05); }); }
+    if (now) { g.fillStyle = "rgba(31,56,100,0.3)"; now.cells.forEach(function (c) { g.fillRect(c % W, (c / W) | 0, 1.05, 1.05); }); g.fillStyle = "rgba(212,227,63,0.85)"; now.cells.forEach(function (c) { if (field[c]) g.fillRect(c % W, (c / W) | 0, 1.05, 1.05); }); }
     function disc(c, r, col) { g.fillStyle = col; g.beginPath(); g.arc(c % W, (c / W) | 0, r, 0, 7); g.fill(); }
     villages.forEach(function (v) { disc(v.c, 2.4, css(KIND[1])); }); if (now) { now.plants.forEach(function (v) { disc(v.c, 2.8, css(KIND[2])); }); disc(now.outlet, 2.8, "#1f3864"); }
   }

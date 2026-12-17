@@ -8,7 +8,7 @@
 <link rel="alternate" hreflang="en" href="../water-monitoring.html">
 <link rel="alternate" hreflang="de" href="../de/water-monitoring.html">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=10">
+<link rel="stylesheet" href="../style.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -71,7 +71,7 @@
   <figure class="schema-figure">
     <div id="schema"></div>
     <figcaption id="schema-info"></figcaption>
-    <p class="credit">İçeriğini görüntülemek için bir tablo seçiniz; ilişkili tablolar toprak rengi çerçeveyle gösterilir. Tez veritabanının ana tabloları gösterilmektedir. <code>base</code> şeması ayrıca nehirler, arazi örtüsü, jeoloji, nüfus ve yolları içerir.</p>
+    <p class="credit">İçeriğini görüntülemek için bir tablo seçiniz; ilişkili tablolar mürdüm rengi çerçeveyle gösterilir. Tez veritabanının ana tabloları gösterilmektedir. <code>base</code> şeması ayrıca nehirler, arazi örtüsü, jeoloji, nüfus ve yolları içerir.</p>
   </figure>
   <p>Tablo tasarımı tek bir kurala dayanır: farklı nesneler ayrı tablolarda, farklı tarih veya yöntemler sütunlarda tutulur. Bu nedenle iki arazi örtüsü çalışması tek tabloyu paylaşır; yükseklik modellerinden türetilen dört havza sürümü de aynı tablodadır.</p>
 
@@ -88,17 +88,21 @@ GROUP  BY month
 ORDER  BY month;</code></pre>
   <p>Sorgu sadeleştirilmiş hâliyle gösterilmiştir. Tezde günlük özet tablosunu kullanır ve altı istasyondan 2,06 ile 7,47&nbsp;m³/s arasında on iki aylık ortalama verir. Nitrat, düşük akım ve yükseklik modelleri üzerine üç analiz daha aynı şekilde birer sorguyla gerçekleştirilmiştir.</p>
 
+  <h2>59 soru, 59 yanıt</h2>
+  <p>Tezin B eki, havzanın alanından veri setlerinin INSPIRE temalarına kadar 59 soruyu belgelemektedir. Her soru bir SQL sorgusuyla doğrudan veritabanından yanıtlanmıştır; 53 yanıt bir saniyeden kısa sürede alınmıştır. Bu yanıtlar prototipin çalıştığını göstermektedir. Bir seçki:</p>
+  <dl class="qa"><div><dt><b>1.2</b> Çalışma alanının büyüklüğü nedir?</dt><dd>1.143,57&nbsp;km²</dd></div><div><dt><b>1.15</b> Akarsu ağının toplam uzunluğu nedir?</dt><dd>866,4&nbsp;km</dd></div><div><dt><b>1.27</b> Veritabanında kaç gözlem vardır?</dt><dd>73 istasyondan 1.478.789</dd></div><div><dt><b>1.30</b> En uzun ölçüm serisi kaç yıldır?</dt><dd>84 yıl, Nagold ve Calw debisi</dd></div><div><dt><b>1.46</b> Hangi nitrat örnekleri 50&nbsp;mg/l üzerindedir?</dt><dd>1.494 örneğin hiçbiri</dd></div><div><dt><b>1.47</b> Arazi örtüsünün dağılımı nedir?</dt><dd>%48,2 orman, %21,4 tarım arazisi</dd></div><div><dt><b>1.49</b> Havzada kaç kişi yaşamaktadır?</dt><dd>429.554</dd></div><div><dt><b>1.56</b> Türetilen sınır resmî sınıra ne kadar uyar?</dt><dd>%99,25 örtüşme (LGL, 30&nbsp;m)</dd></div></dl>
+
   <h2>Dört yükseklik modelinin karşılaştırılması</h2>
   <p>Nagold Havzası aynı ayarlarla dört kez türetilmiş ve her sonuç eyalet kurumunun yayımladığı sınırla karşılaştırılmıştır. Çubuklar, bu sınırdan farklılaşan alanı gösterir.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Dört yükseklik modelinin karşılaştırması">
-    <table class="bars" style="--miss:#b5652a; --add:#2a78b5">
+    <table class="bars" style="--miss:#8c2f5f; --add:#2a78b5">
       <caption class="sr">Dört yükseklik modeli için eksik alan, fazla alan, toplam alan farkı ve resmî sınırla örtüşme</caption>
       <thead><tr><th scope="col">Yükseklik modeli</th><th scope="col" class="miss">Kapsanmayan alan, km²</th><th scope="col" class="add">İlave alan, km²</th><th scope="col" class="num">Toplam alan farkı, km²</th><th scope="col" class="num">Örtüşme (IoU)</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Lazer tarama, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4,39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4,26</span></td><td class="num">−0,13</td><td class="num">0,9925</td></tr>
-        <tr><th scope="row">Lazer tarama, 10&nbsp;m</th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5,38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4,07</span></td><td class="num">−1,31</td><td class="num">0,9918</td></tr>
-        <tr><th scope="row">SRTM radar, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10,07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10,21</span></td><td class="num">+0,14</td><td class="num">0,9824</td></tr>
-        <tr><th scope="row">ASTER stereo, 30&nbsp;m</th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14,53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12,79</span></td><td class="num">−1,73</td><td class="num">0,9764</td></tr>
+        <tr><th scope="row">LGL DGM1, 30&nbsp;m<small class="src">LGL Baden-Württemberg, hava lazer taraması (ALS)</small></th><td class="miss"><span class="bar" style="--v:4.39;--c:var(--miss)">4,39</span></td><td class="add"><span class="bar" style="--v:4.26;--c:var(--add)">4,26</span></td><td class="num">−0,13</td><td class="num">0,9925</td></tr>
+        <tr><th scope="row">LGL DGM1, 10&nbsp;m<small class="src">LGL Baden-Württemberg, hava lazer taraması (ALS)</small></th><td class="miss"><span class="bar" style="--v:5.38;--c:var(--miss)">5,38</span></td><td class="add"><span class="bar" style="--v:4.07;--c:var(--add)">4,07</span></td><td class="num">−1,31</td><td class="num">0,9918</td></tr>
+        <tr><th scope="row">SRTM GL1, 30&nbsp;m<small class="src">NASA/USGS, radar, OpenTopography üzerinden</small></th><td class="miss"><span class="bar" style="--v:10.07;--c:var(--miss)">10,07</span></td><td class="add"><span class="bar" style="--v:10.21;--c:var(--add)">10,21</span></td><td class="num">+0,14</td><td class="num">0,9824</td></tr>
+        <tr><th scope="row">ASTER GDEM V3, 30&nbsp;m<small class="src">NASA/METI, stereo görüntü, NASA LP DAAC üzerinden</small></th><td class="miss"><span class="bar" style="--v:14.53;--c:var(--miss)">14,53</span></td><td class="add"><span class="bar" style="--v:12.79;--c:var(--add)">12,79</span></td><td class="num">−1,73</td><td class="num">0,9764</td></tr>
       </tbody>
     </table>
   </div>
@@ -130,10 +134,10 @@ ORDER  BY month;</code></pre>
   <div class="next"><a href="index.html#projects">Tüm projeler</a><a href="pollution-loads.html">Sıradaki: Kirlilik Yüklerinin CBS Tabanlı Kütle Dengesi Yaklaşımları ile Değerlendirilmesi</a></div>
 </div>
 </main>
-<script src="../tr/texts.js?v=10"></script>
-<script src="../stories.js?v=10"></script>
-<script src="../figures.js?v=10"></script>
-<script src="../page.js?v=10"></script>
-<script src="../ground.js?v=10"></script>
+<script src="../tr/texts.js?v=12"></script>
+<script src="../stories.js?v=12"></script>
+<script src="../figures.js?v=12"></script>
+<script src="../page.js?v=12"></script>
+<script src="../ground.js?v=12"></script>
 </body>
 </html>

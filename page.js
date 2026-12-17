@@ -1,7 +1,7 @@
 /*
   Page behavior, no libraries:
-  1. info signs  2. the strip at the top  3. windows for detail pages and photographs  4. mail on phones
-  5. connections between skills and projects   (the map behind the page is in ground.js)
+  1. info signs  2. the strip at the top  3. windows for detail pages and photographs  4. sections as map layers
+  5. mail on phones  6. connections between skills and projects   (the map behind the page is in ground.js)
 */
 (function () {
   "use strict";
@@ -37,8 +37,9 @@
   // A film takes the height that its heading leaves free, so both fit on one screen
   function fit() {
     var tall = window.innerHeight, wide = window.innerWidth > 768; [].forEach.call(document.querySelectorAll(".project.wrap"), function (w) {
-      var f = w.querySelector(".tour"), m = w.querySelector(".model > canvas"), other = w.offsetHeight - (f ? f.offsetHeight : m ? m.offsetHeight : 0), room = tall - other - 83;
-      if (f) f.style.maxWidth = wide ? Math.round(Math.max(Math.min(680, tall * 1.15), room * 1.9335)) + "px" : ""; if (m) m.parentNode.style.setProperty("--room", wide ? Math.round(Math.max(430, Math.min(820, room))) + "px" : "");
+      var f = w.querySelector(".tour"), m = w.querySelector(".model > canvas"), twin = w.querySelector(".twin");
+      if (f) f.style.maxWidth = wide ? Math.round(Math.max(Math.min(680, tall * 1.15), (tall - (w.offsetHeight - f.offsetHeight - (twin ? twin.offsetHeight + 60 : 0)) - 83) * 1.9335)) + "px" : "";
+      if (m) m.parentNode.style.setProperty("--room", wide ? Math.round(Math.max(430, Math.min(820, tall - ((twin || w).offsetHeight - m.offsetHeight) - 83))) + "px" : "");
     });
   }
   window.addEventListener("resize", fit); fit(); window.addEventListener("load", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
@@ -62,13 +63,36 @@
     else { d = sheet("photo-window", a.getAttribute("data-photo")); if (!d) return; var m = new Image(), c = document.createElement("p"); m.src = a.querySelector("img").src; m.alt = a.querySelector("img").alt; c.textContent = a.getAttribute("data-photo"); d.appendChild(m); d.appendChild(c); }
   });
 
-  /* ---------- 4. Mail on phones ---------- */
+  /* ---------- 4. Sections as map layers ---------- */
+
+  // The page scrolls freely. A section that enters or leaves the screen is tilted like a sheet in a stack of map layers; while it is being read it lies flat
+  (function () {
+    if (calm || !sheets.length) return; var vh = 0, busy = false, list = sheets.map(function (s, i) { var w = s.firstElementChild, p = document.createElement("i"); p.className = "plate l" + i % 4; p.setAttribute("aria-hidden", "true"); w.classList.add("layer"); w.appendChild(p); return { s: s, w: w, p: p, a: 0, b: 0, i: i, flat: true }; });
+    function measure() { vh = window.innerHeight; list.forEach(function (q) { var y = 0, e = q.s; while (e) { y += e.offsetTop; e = e.offsetParent; } q.y = y; q.h = q.s.offsetHeight; }); wake(); }
+    function smooth(u) { return u * u * (3 - 2 * u); }
+    function frame() {
+      var go = false, off = root.classList.contains("window-open"); list.forEach(function (q) {
+        var top = q.y - window.scrollY, low = top + q.h, end = Math.max(0.34 * vh, vh - q.h + 0.03 * vh);
+        var a = q.i ? 1 - clamp((vh * 1.02 - top) / (vh * 1.02 - end)) : 0, b = q.i < list.length - 1 ? clamp((0.6 * vh - low) / (0.56 * vh)) : 0; if (off) a = b = 0;
+        if (Math.abs(a - q.a) > 0.6 || Math.abs(b - q.b) > 0.6) { q.a = a; q.b = b; } q.a += (a - q.a) * 0.24; q.b += (b - q.b) * 0.24; if (Math.abs(a - q.a) < 0.002) q.a = a; else go = true; if (Math.abs(b - q.b) < 0.002) q.b = b; else go = true;
+        var far = top > vh * 1.3 || low < -0.3 * vh, flat = !q.a && !q.b; if (flat) { if (!q.flat) { q.flat = true; q.w.style.transform = q.w.style.opacity = q.w.style.willChange = ""; q.p.style.opacity = 0; document.dispatchEvent(new Event("flat")); } return; }
+        if (far && !q.flat) return; q.flat = false; var A = smooth(q.a), B = smooth(q.b), v = Math.max(A, B), depth = Math.max(1500, 1.5 * q.h), tilt = 30 * v * Math.min(1, 1400 / q.h + 0.25);
+        q.w.style.willChange = "transform, opacity"; q.w.style.transformOrigin = "50% " + (q.a > q.b ? "0%" : "100%"); q.w.style.transform = "perspective(" + depth.toFixed(0) + "px) translateY(" + (7 * A + 9 * B).toFixed(2) + "vh) rotateX(" + tilt.toFixed(2) + "deg) scale(" + (1 - 0.13 * v).toFixed(4) + ")";
+        q.w.style.opacity = Math.min(1, q.a > q.b ? 1.25 - 1.1 * A : 1.35 - 1.35 * B).toFixed(3); q.p.style.opacity = Math.min(1, 2.4 * v).toFixed(3);
+      });
+      if (go) requestAnimationFrame(frame); else busy = false;
+    }
+    function wake() { if (!busy) { busy = true; requestAnimationFrame(frame); } }
+    window.addEventListener("scroll", wake, { passive: true }); window.addEventListener("resize", measure); document.addEventListener("cover", wake); if (window.MutationObserver) new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ["class"] }); measure(); window.addEventListener("load", measure); if (window.ResizeObserver) new ResizeObserver(measure).observe(document.body);
+  })();
+
+  /* ---------- 5. Mail on phones ---------- */
 
   // The mail icon opens a new message in Gmail; phones and tablets open their own mail app instead
   if (window.matchMedia("(pointer: coarse)").matches) [].forEach.call(document.querySelectorAll("a[data-mail]"), function (a) { a.href = "mailto:" + a.getAttribute("data-mail"); a.removeAttribute("target"); });
 })();
 
-/* ---------- 5. Skills: one project after another lights up; pointing at a skill or a project shows its own connections ---------- */
+/* ---------- 6. Skills: one project after another lights up; pointing at a skill or a project shows its own connections ---------- */
 
 (function () {
   "use strict";
@@ -84,7 +108,7 @@
     });
   });
   function draw() {
-    var o = box.getBoundingClientRect(); if (!o.width) return;
+    var o = box.getBoundingClientRect(), layer = box.closest(".layer"); if (!o.width || (layer && layer.style.transform)) return;
     links.forEach(function (l) {
       var a = l.s.getBoundingClientRect(), b = places[l.p].querySelector("img").getBoundingClientRect(), right = a.left > b.left;
       var n = l.s._p.length, k = l.s._p.indexOf(l.p), x0 = (right ? a.left : a.right) - o.left, y0 = a.top + a.height * (k + 1) / (n + 1) - o.top, cy = b.top + b.height / 2 - o.top, t = Math.max(-0.9, Math.min(0.9, (y0 - cy) / 320));
@@ -104,7 +128,7 @@
   box.addEventListener("pointerleave", function () { held = false; });
   if (!calm) setInterval(function () { if (seen && !held) { light(null, turn); turn = (turn + 1) % places.length; } }, 2800);
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }, { threshold: 0.2 }).observe(box);
-  draw();
+  draw(); document.addEventListener("flat", draw);
   if (window.ResizeObserver) new ResizeObserver(draw).observe(box); else window.addEventListener("resize", draw);
   [].forEach.call(box.querySelectorAll("img"), function (i) { i.addEventListener("load", draw); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
