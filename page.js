@@ -1,7 +1,7 @@
 /*
   Page behavior, no libraries:
-  1. info signs  2. back to the top  3. sections that fade into each other like map layers being switched
-  4. mail on phones  5. connections between skills and projects   (the map behind the page is in ground.js)
+  1. info signs  2. the strip at the top  3. windows for detail pages and photographs  4. mail on phones
+  5. connections between skills and projects   (the map behind the page is in ground.js)
 */
 (function () {
   "use strict";
@@ -21,65 +21,46 @@
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") set(false); });
   });
 
-  /* ---------- 2. Back to the top ---------- */
+  /* ---------- 2. The strip at the top ---------- */
 
-  var up = document.createElement("button"), upText = DE ? "Nach oben" : (window.TEXTS || {})["Back to the top"] || "Back to the top"; up.type = "button"; up.className = "to-top"; up.setAttribute("aria-label", upText); up.title = upText;
+  if (window.top !== window) root.classList.add("inside");      // a detail page that is shown in a window of the home page
+  var strip = document.querySelector(".strip"), up = document.createElement("button"), upText = DE ? "Nach oben" : (window.TEXTS || {})["Back to the top"] || "Back to the top"; up.type = "button"; up.className = "to-top"; up.setAttribute("aria-label", upText); up.title = upText;
   up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500V3M8 6.700L12 2.700l4 4M8.200 11.200L3 13.800l9 4.500 9-4.500-5.200-2.600M3 17.200l9 4.500 9-4.500"/></svg>';
-  up.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }); (document.querySelector(".dock") || document.body).appendChild(up);
-  function top() { up.classList.toggle("on", window.scrollY > 12); }
-  window.addEventListener("scroll", top, { passive: true }); top();
-
-  /* ---------- 3. Sections as layers ---------- */
-
-  // Every section fills the window and rests there. Scrolling on switches it off like a map layer, then the next one appears
-  (function () {
-    var main = document.querySelector(".sheets"); if (!main) return;
-    var tracks = [].slice.call(main.children), list = tracks.map(function (t) { return t.querySelector(".sheet"); }), wraps = list.map(function (s) { return s.querySelector(".hero, .wrap:not(.site-head)"); });
-    var wide = window.matchMedia("(min-width: 52.01rem)"), tone = list.map(function (s) { return s.classList.contains("tint") ? [238, 243, 236] : [255, 255, 255]; });
-    var on = false, vh = 0, F = 0, from = [], cur = list.map(function (s, i) { return i ? 0 : 1; }), busy = false, last = 0, body = document.body;
-    function smooth(u) { u = clamp(u); return u * u * (3 - 2 * u); }
-    function measure() {
-      var want = wide.matches && !calm; vh = window.innerHeight; F = vh * 0.26;
-      if (want !== on) { on = want; root.classList.toggle("layers", on); if (!on) { body.style.backgroundColor = ""; list.forEach(function (s, i) { s.style.opacity = wraps[i].style.transform = ""; s.classList.remove("under"); }); } }
-      if (!on) return;
-      var y = 0; list.forEach(function (s, i) {
-        var film = s.querySelector(".tour"), land = s.querySelector(".model"); if (land) { var cv = land.querySelector("canvas"); land.style.setProperty("--room", Math.round(Math.max(400, Math.min(760, vh - (wraps[i].offsetHeight - cv.offsetHeight) - 40))) + "px"); }
-        if (film) { var st = film.querySelector(".stage"), room = vh - (wraps[i].offsetHeight - st.offsetHeight) - 44; film.style.setProperty("--fit", Math.round(Math.max(560, room * 1.9335)) + "px"); }   // the film takes the height that is left
-        var h = s.offsetHeight, len = Math.max(0, h - vh) + (i ? F : 0) + (i === list.length - 1 ? 0 : vh * (film || land ? 0.42 : 0.3) + F); from[i] = y; y += len; s.style.setProperty("--top", Math.min(0, vh - h) + "px"); tracks[i].style.height = (len + vh) + "px"; tracks[i].style.marginTop = i ? -vh + "px" : "";
-      });
-      wake();
-    }
-    function part(i) {                                    // how far a section has appeared, and how far it is gone
-      var y = window.scrollY, next = i + 1 < list.length ? from[i + 1] : Infinity; return [i ? smooth((y - from[i]) / F) : 1, smooth((y - next + F) / F)];
-    }
-    function frame(ms) {
-      var moving = false, changed = false, y = window.scrollY, best = 0, ease = 1 - Math.exp(-Math.max(0, ms - last) / 65); last = ms;
-      list.forEach(function (s, i) {
-        var p = part(i), goal = p[0] * (1 - p[1]); cur[i] += (goal - cur[i]) * ease; if (Math.abs(goal - cur[i]) < 0.002) cur[i] = goal; else moving = true;
-        if (s._v !== cur[i]) { s._v = cur[i]; s.style.opacity = cur[i].toFixed(3); wraps[i].style.transform = cur[i] < 1 ? "translateY(" + ((p[1] > 0 ? -18 : 18) * (1 - cur[i])).toFixed(1) + "px)" : ""; }
-        var u = goal < 0.3; if (u !== s.classList.contains("under")) { s.classList.toggle("under", u); changed = true; }
-        if (y >= from[i] - F) best = i;
-      });
-      var a = tone[Math.max(0, best - 1)], b = tone[best], m = best ? smooth((y - from[best] + F) / (2 * F)) : 1; body.style.backgroundColor = "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * m); }) + ")";
-      if (changed) document.dispatchEvent(new Event("cover"));
-      if (moving) requestAnimationFrame(frame); else busy = false;
-    }
-    function wake() { if (on && !busy) { busy = true; last = performance.now(); requestAnimationFrame(frame); } }
-    function go(i, soft) { window.scrollTo({ top: i ? Math.ceil(from[i] + F) : 0, behavior: soft && !calm ? "smooth" : "auto" }); }
-    function find(id) { for (var i = 0; i < list.length; i++) if (id && list[i].id === id) return i; return -1; }
-    window.addEventListener("scroll", wake, { passive: true }); window.addEventListener("resize", measure);
-    document.addEventListener("click", function (ev) { var a = ev.target.closest && ev.target.closest('a[href^="#"]'), i = a && on ? find(a.getAttribute("href").slice(1)) : -1; if (i >= 0) { ev.preventDefault(); go(i, true); history.replaceState(null, "", a.getAttribute("href")); } });
-    main.addEventListener("focusin", function (ev) {      // keyboard: show the section of the focused element
-      if (!on || !ev.target.matches(":focus-visible")) return; var i = list.indexOf(ev.target.closest(".sheet")), p = i < 0 ? [1, 0] : part(i); if (p[0] * (1 - p[1]) < 0.95) go(i);
+  up.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); }); document.querySelector(".dock").appendChild(up);
+  var sheets = [].slice.call(document.querySelectorAll(".sheet")), marks = [].map.call(document.querySelectorAll('.strip nav a[href^="#"]'), function (a) { return [a, sheets.indexOf(document.querySelector(a.getAttribute("href")))]; });
+  function here() { var best = 0, y = window.innerHeight * 0.5; sheets.forEach(function (s, i) { if (s.getBoundingClientRect().top < y) best = i; }); return best; }
+  function top() {
+    var on = window.scrollY > 12; strip.classList.toggle("on", on); up.classList.toggle("on", on); if (!marks.length) return;
+    var at = here(), cur = null; marks.forEach(function (m) { if (m[1] <= at && (!cur || m[1] > cur[1])) cur = m; }); marks.forEach(function (m) { m[0].classList.toggle("here", m === cur); });
+  }
+  window.addEventListener("scroll", top, { passive: true }); window.addEventListener("resize", top); top();
+  // A film takes the height that its heading leaves free, so both fit on one screen
+  function fit() {
+    var tall = window.innerHeight, wide = window.innerWidth > 768; [].forEach.call(document.querySelectorAll(".project.wrap"), function (w) {
+      var f = w.querySelector(".tour"), m = w.querySelector(".model > canvas"), other = w.offsetHeight - (f ? f.offsetHeight : m ? m.offsetHeight : 0), room = tall - other - 83;
+      if (f) f.style.maxWidth = wide ? Math.round(Math.max(Math.min(680, tall * 1.15), room * 1.9335)) + "px" : ""; if (m) m.parentNode.style.setProperty("--room", wide ? Math.round(Math.max(430, Math.min(820, room))) + "px" : "");
     });
-    // Changing the language keeps the section that is on the screen
-    var tongue = document.querySelector(".lang ul"); if (tongue) tongue.addEventListener("click", function (ev) {
-      var a = ev.target.closest("a"), best = 0, y = innerHeight * 0.4; if (!a) return;
-      list.forEach(function (s, i) { if (on ? cur[i] > 0.5 : s.getBoundingClientRect().top < y) best = i; }); a.href = a.href.split("#")[0] + (best ? "#" + list[best].id : "");
-    });
-    measure(); if (window.ResizeObserver) { var ro = new ResizeObserver(measure); wraps.forEach(function (s) { ro.observe(s); }); }
-    if (location.hash) { var first = function () { measure(); var i = find(location.hash.slice(1)); if (on && i >= 0) go(i); }; first(); window.addEventListener("load", first); }
-  })();
+  }
+  window.addEventListener("resize", fit); fit(); window.addEventListener("load", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  // Changing the language keeps the section that is on the screen
+  var tongue = document.querySelector(".lang ul"), menu = document.querySelector(".lang"); if (tongue) tongue.addEventListener("click", function (ev) { var a = ev.target.closest("a"), i = here(); if (a) a.href = a.href.split("#")[0] + (i && sheets[i].id ? "#" + sheets[i].id : ""); });
+  document.addEventListener("pointerdown", function (ev) { if (menu && menu.open && !menu.contains(ev.target)) menu.open = false; });
+
+  /* ---------- 3. Windows in the middle of the page: detail pages and photographs ---------- */
+
+  var CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', shut = DE ? "Schließen" : (window.TEXTS || {})["Close"] || "Close";
+  function sheet(cls, label) {
+    var d = document.createElement("dialog"), b = document.createElement("button"); if (!d.showModal) return null;
+    d.className = "window " + cls; d.setAttribute("aria-label", label); b.type = "button"; b.className = "close"; b.setAttribute("aria-label", shut); b.innerHTML = CROSS; d.appendChild(b); document.body.appendChild(d);
+    b.addEventListener("click", function () { d.close(); }); d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+    d.addEventListener("close", function () { root.classList.remove("window-open"); d.remove(); document.dispatchEvent(new Event("cover")); }); root.classList.add("window-open"); d.showModal(); document.dispatchEvent(new Event("cover")); return d;
+  }
+  document.addEventListener("click", function (ev) {
+    if (ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    var a = ev.target.closest && ev.target.closest("a[data-page], button[data-photo]"), d; if (!a || root.classList.contains("inside")) return;
+    if (a.hasAttribute("data-page")) { d = sheet("page-window", a.getAttribute("data-page")); if (!d) return; ev.preventDefault(); var f = document.createElement("iframe"); f.title = a.getAttribute("data-page"); f.allow = "fullscreen"; f.src = a.href; d.appendChild(f); }
+    else { d = sheet("photo-window", a.getAttribute("data-photo")); if (!d) return; var m = new Image(), c = document.createElement("p"); m.src = a.querySelector("img").src; m.alt = a.querySelector("img").alt; c.textContent = a.getAttribute("data-photo"); d.appendChild(m); d.appendChild(c); }
+  });
 
   /* ---------- 4. Mail on phones ---------- */
 

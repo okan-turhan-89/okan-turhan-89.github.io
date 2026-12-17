@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schadstofffrachten durch ein Flussgebiet verfolgen, Okan Turhan</title>
+<title>Bewertung von Schadstofffrachten mit GIS-gestützten Massenbilanzansätzen, Okan Turhan</title>
 <meta name="description" content="Masterarbeit: eine GIS-Methode, die Nährstoff- und Abwasserfrachten durch ein Flussgebiet verfolgt.">
 <link rel="alternate" hreflang="en" href="../pollution-loads.html">
 <link rel="alternate" hreflang="tr" href="../tr/pollution-loads.html">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=9">
+<link rel="stylesheet" href="../style.css?v=10">
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
+<header class="strip"><div class="wrap">
+<nav aria-label="Hauptmenü"><a class="me" href="index.html">Okan Turhan</a><a href="index.html#projects">Projekte</a><a href="index.html#experience">Erfahrung</a><a href="index.html#contact">Kontakt</a></nav>
 <div class="dock">
   <details class="lang">
     <summary aria-label="Sprache: Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4M12 2.8c3 2.6 4.2 5.8 4.2 9.2s-1.2 6.6-4.2 9.2c-3-2.600-4.200-5.800-4.200-9.200S9 5.400 12 2.800Z"/></svg>DE</summary>
@@ -22,20 +24,12 @@
     </ul>
   </details>
 </div>
-
-<header class="site-head wrap">
-  <nav aria-label="Hauptmenü">
-    <a class="me" href="index.html">Okan Turhan</a>
-    <a href="index.html#projects">Projekte</a>
-    <a href="index.html#experience">Berufserfahrung</a>
-    <a href="index.html#contact">Kontakt</a>
-  </nav>
-</header>
+</div></header>
 
 <main class="wrap" id="main">
 <div class="page-head">
-  <h1>Schadstofffrachten durch ein Flussgebiet verfolgen</h1>
-  <p class="role">Eine GIS-Methode, die zeigt, wo Nährstoffe und Abwasser in ein Flussgebiet gelangen, welchen Weg sie nehmen und wie viel unten ankommt.</p>
+  <h1>Bewertung von Schadstofffrachten mit GIS-gestützten Massenbilanzansätzen</h1>
+  <p class="role">Eine GIS-Methode zur Bestimmung von Quellen, Wegen und Frachten von Nährstoffen und Abwasser in einem Flussgebiet.</p>
   <p class="where">Masterarbeit, Dokuz-Eylül-Universität, Izmir, Juni 2023</p>
 </div>
 
@@ -52,8 +46,8 @@
       </figure>
 
   <h2>Das Problem</h2>
-  <p>Eine Kläranlage hat eine Adresse. Dünger und Abschwemmung haben keine. Bewirtschaftungspläne nennen diffuse Belastungen deshalb oft als eine Zahl pro Teilgebiet. Das ist zu grob, um über den Ort einer Maßnahme zu entscheiden.</p>
-  <p>Mein Gebiet war das Einzugsgebiet des Güzelhisar. Dort teilen sich ein Stausee, 55 Dörfer, ein Industriegebiet und Ackerland einen Fluss, der in die Ägäis mündet.</p>
+  <p>Punktquellen wie Kläranlagen haben einen bekannten Ort, diffuse Frachten aus Düngung und Oberflächenabfluss verteilen sich dagegen über die Fläche. Die Arbeit berechnet die diffuse Belastung daher für jeden Hektar und schafft eine räumliche Grundlage für die Auswahl von Maßnahmen.</p>
+  <p>Untersuchungsgebiet ist das Einzugsgebiet des Güzelhisar: Ein Stausee, 55 Orte, ein Industriegebiet und Ackerland teilen sich einen Fluss, der in die Ägäis mündet.</p>
 
   <figure>
     <img src="../assets/guzelhisar-sources.jpg" width="1266" height="966" loading="lazy" alt="Karte des Güzelhisar-Einzugsgebiets mit sechs farbigen Teilgebieten, Gewässernetz, Stausee und Punktquellen">
@@ -68,31 +62,31 @@
   </figure>
 
   <h2>Die Methode</h2>
-  <p>Die Abflussakkumulation zählt normalerweise, wie viele Zellen durch einen Punkt entwässern. Trägt jede Zelle statt der Eins eine Schadstofffracht, summiert dasselbe Werkzeug die Fracht entlang des Flusses.</p>
+  <p>Die Abflussakkumulation zählt die Zellen, die durch einen Punkt entwässern. Gewichtet mit einer Schadstofffracht je Zelle, summiert dasselbe Werkzeug die Fracht entlang des Flusses.</p>
   <ol>
     <li>Höhenmodell vorbereiten: Senken füllen und die Fließrichtung jeder Zelle berechnen.</li>
     <li>Die Jahresfracht jeder Quelle schätzen: bei Punktquellen aus Einwohnerzahl und Abwassermenge, bei diffusen Quellen aus der Landnutzungsklasse.</li>
     <li>Jede Quelle und jeden Parameter in ein Raster umwandeln, das zum Höhenmodell passt, insgesamt 54 Layer.</li>
     <li>Die Abflussakkumulation mit jedem Layer als Gewicht rechnen und die Layer eines Parameters addieren.</li>
   </ol>
-  <p>Alle Schritte sind ModelBuilder-Werkzeuge in ArcGIS. Neue Felddaten lassen sich deshalb mit einem Durchlauf neu verarbeiten.</p>
+  <p>Alle Schritte sind als ModelBuilder-Werkzeuge in ArcGIS umgesetzt; neue Felddaten werden in einem Durchlauf verarbeitet.</p>
 
   <h2>Die Methode zum Ausprobieren</h2>
-  <p>Die Methode der Arbeit, live in Ihrem Browser berechnet. Klicken Sie auf einen Fluss: Das Land oberhalb hebt sich, Ackerland und eine Fabrik erscheinen, und der Stickstoff wandert flussabwärts an den Trinkwasserbrunnen vorbei.</p>
+  <p>Die Methode der Arbeit, live im Browser berechnet mit den Daten des Güzelhisar-Einzugsgebiets. Wählen Sie einen Punkt an einem Fluss: Sein Einzugsgebiet hebt sich, und die Stickstofffracht wandert flussabwärts bis in die Ägäis.</p>
   <div class="model" id="model">
-    <canvas tabindex="0" role="img" aria-label="Dreidimensionales Geländemodell mit Flüssen, Gesteinsschichten und Dörfern. Klicken Sie auf einen Fluss oder nutzen Sie die Pfeiltasten, um einen Auslass zu wählen. Sein Einzugsgebiet hebt sich, Ackerland und eine Fabrik erscheinen, es regnet, und die Schadstoffe wandern flussabwärts an den Trinkwasserbrunnen vorbei. Plus und Minus zoomen."></canvas>
+    <canvas tabindex="0" role="img" aria-label="Dreidimensionales Modell des Güzelhisar-Einzugsgebiets mit Flüssen, Stausee, Landbedeckung, Orten und der Ägäis. Klicken Sie auf einen Fluss oder nutzen Sie die Pfeiltasten, um einen Punkt zu wählen. Sein Einzugsgebiet hebt sich, es regnet, und die Stickstofffracht wandert flussabwärts bis ins Meer, wo sie sich mit der Entfernung von der Mündung verdünnt. Plus und Minus zoomen."></canvas>
     <div class="panel" aria-hidden="true"></div>
-    <p class="ask"><i aria-hidden="true"></i><span><strong>Klicken Sie auf einen Fluss</strong> Ziehen dreht das Modell. <span class="fine">Nach einem Klick zoomt das Mausrad.</span><span class="coarse">Zwei Finger zoomen.</span></span></p>
+    <p class="ask"><i aria-hidden="true"></i><span><strong>Klicken Sie auf einen Fluss</strong> <span class="fine">Ziehen dreht, die rechte Maustaste verschiebt. Nach einem Klick zoomt das Mausrad.</span><span class="coarse">Ziehen dreht. Zwei Finger zoomen und verschieben.</span></span></p>
     <div class="tools">
       <button type="button" data-zoom="1" aria-label="Vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
       <button type="button" data-zoom="-1" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-      <div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="model-note" aria-label="So funktioniert es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="model-note"><strong>So funktioniert es</strong><p>Live in Ihrem Browser berechnet mit den Methoden meiner beiden Masterarbeiten: D8-Fließrichtung und Abflussakkumulation für das Einzugsgebiet, dieselbe Akkumulation mit Stickstoff gewichtet für die Belastung (5 g pro Person und Tag, 9,5 kg pro Hektar Ackerland und Jahr).</p><p>Gelände, Gestein, Dörfer, Felder, Fabrik und Brunnen sind erfunden. Der Abfluss ist eine einfache Schätzung: 20 mm Regen in einer Stunde, 30 Prozent fließen ab. Ein Brunnen gilt als belastet, sobald belastetes Flusswasser an ihm vorbeifließt. Im Schnitt ist A die Wasserscheide und B der Auslass, die Höhen sind Meter über dem Meer, und die Bewegung im Gestein ist viel schneller dargestellt als in Wirklichkeit.</p></div></div>
+      <div class="info"><button type="button" class="i" aria-expanded="false" aria-controls="model-note" aria-label="So funktioniert es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500v7M12 6.500h.01"/></svg></button><div class="note" id="model-note"><strong>So funktioniert es</strong><p>Relief, Gewässer, Landbedeckung (CORINE 2018), Orte (2021) und Punktquellen stammen aus den Karten und Tabellen der Arbeit, auf einem Raster mit 150-m-Zellen. D8-Fließrichtung und Abflussakkumulation ergeben das Einzugsgebiet, dieselbe Akkumulation mit Stickstoff gewichtet die Fracht. Für das ganze Gebiet sind das 453,8 Tonnen pro Jahr, wie in der Arbeit.</p><p>Der Regen ist ein Rechenfall: 20 mm in einer Stunde, 30 Prozent fließen ab. Höhen sind 5,5-fach überhöht. Die Gesteinsschichten folgen schematisch der lithologischen Karte, und die Fahne im Meer zeigt die Verdünnung mit der Entfernung von der Mündung. Im Schnitt ist A die Wasserscheide und B der gewählte Punkt.</p></div></div>
     </div>
     <output class="sr" aria-live="polite"></output>
   </div>
 
   <h2>Das Ergebnis</h2>
-  <p>Die Karte verfolgt Stickstoff aus der Landnutzung. Jede Zelle enthält die Fracht, die durch sie hindurchgeht. So tritt der Fluss als die Linie hervor, an der sich die kleinen Beiträge von Tausenden Hektar treffen. An der Mündung sind es rund 338 Tonnen pro Jahr.</p>
+  <p>Die Karte zeigt Stickstoff aus der Landnutzung. Jede Zelle enthält die Fracht, die durch sie hindurchfließt; der Fluss tritt daher als Linie hervor, in der sich die Beiträge Tausender Hektar treffen. An der Mündung sind es rund 338&nbsp;Tonnen pro Jahr.</p>
   <figure>
     <img src="../assets/guzelhisar-nitrogen.jpg" width="1255" height="958" loading="lazy" alt="Karte der summierten Stickstofffracht aus der Landnutzung; der Hauptfluss tritt zum Meer hin grün, gelb und rot hervor">
     <ul class="key">
@@ -104,18 +98,18 @@
     </ul>
     <figcaption>Stickstoff aus der Landnutzung in Tonnen pro Jahr, summiert entlang der Fließwege. Karte: Okan Turhan, 2022. Landnutzung: CORINE Land Cover 2018, Copernicus.</figcaption>
   </figure>
-  <p>Die Frachten sind Schätzungen auf Grundlage von Einheitswerten, und der Stausee wird wie ein fließender Fluss behandelt. Gemessene Abwassermengen würden sie genauer machen, und das Modell nimmt sie ohne Änderung auf.</p>
+  <p>Die Frachten beruhen auf Einheitswerten aus der Literatur. Gemessene Abwassermengen lassen sich direkt in das Modell übernehmen und erhöhen seine Genauigkeit weiter.</p>
 
   <h2>Werkzeuge und Daten</h2>
   <p>ArcGIS mit Spatial Analyst und ModelBuilder, ASTER GDEM V3, CORINE Land Cover 2018, Bevölkerungsstatistik des türkischen Statistikamts. Die Felddaten wurden für den Bewirtschaftungsplan des Flussgebiets Nördliche Ägäis erhoben.</p>
 
-  <div class="next"><a href="index.html#projects">Alle Projekte</a><a href="water-monitoring.html">Weiter: Supporting Water Monitoring with DEM-Derived Catchments</a></div>
+  <div class="next"><a href="index.html#projects">Alle Projekte</a><a href="water-monitoring.html">Weiter: Unterstützung der Gewässerüberwachung mit Einzugsgebieten aus Höhenmodellen</a></div>
 </div>
 </main>
-<script src="../terrain-data.js?v=9"></script>
-<script src="../terrain.js?v=9"></script>
-<script src="../stories.js?v=9"></script>
-<script src="../page.js?v=9"></script>
-<script src="../ground.js?v=9"></script>
+<script src="../terrain-data.js?v=10"></script>
+<script src="../terrain.js?v=10"></script>
+<script src="../stories.js?v=10"></script>
+<script src="../page.js?v=10"></script>
+<script src="../ground.js?v=10"></script>
 </body>
 </html>

@@ -9,8 +9,8 @@
   var root = document.documentElement, calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var c = document.createElement("canvas"), g = c.getContext("2d"), shade = document.createElement("canvas"), sg = shade.getContext("2d");
   c.className = "ground"; c.setAttribute("aria-hidden", "true"); document.body.insertBefore(c, document.body.firstChild);
-  var ROCK = [[196, 160, 154], [222, 156, 108], [150, 124, 140], [178, 198, 212], [146, 168, 136], [232, 200, 124]];   // granite, sandstone, mudstone, limestone, marl, sandstone: the colors of the terrain model
-  var SHARE = [0.17, 0.33, 0.47, 0.68, 0.84, 9], PLAIN = [236, 232, 196], SEA = [186, 214, 232], STEP = 20;
+  var ROCK = [[214, 196, 192], [224, 198, 176], [198, 190, 198], [204, 214, 222], [196, 208, 190], [226, 214, 182]];   // granite, sandstone, mudstone, limestone, marl, sandstone: the colors of the terrain model
+  var SHARE = [0.17, 0.33, 0.47, 0.68, 0.84, 9], PLAIN = [232, 230, 212], SEA = [204, 220, 230], STEP = 20;
   var G, W, H, N, wide, tall, r, Z, S, P, F, lines = [], tiles = {}, ready = false, T = 256;
 
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -63,7 +63,7 @@
       var pts = path.map(function (m) { return [(m % W - 2 + (hash(m, 1) - 0.5) * 0.7) * G, (((m / W) | 0) - 2 + (hash(m, 2) - 0.5) * 0.7) * G]; }), to = down[q]; if (to >= 0 && done[to] && px[to]) pts[0] = [px[to], py[to]];
       for (var t = 0; t < 3; t++) pts = pts.map(function (p, j) { var a = pts[j - 1], b = pts[j + 1]; return a && b ? [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4] : p; });
       var box = [1e9, 1e9, -1e9, -1e9]; pts.forEach(function (p, j) { px[path[j]] = p[0]; py[path[j]] = p[1]; box = [Math.min(box[0], p[0]), Math.min(box[1], p[1]), Math.max(box[2], p[0]), Math.max(box[3], p[1])]; });
-      for (var j0 = 0; j0 < pts.length - 1; j0 += 10) { var seg = pts.slice(j0, j0 + 12).reverse(); lines.push({ p: seg, w: Math.min(11, 0.62 * Math.pow(acc[path[Math.min(path.length - 1, j0 + 5)]], 0.36)), at: (pts.length - j0) * G }); }
+      for (var j0 = 0; j0 < pts.length - 1; j0 += 10) { var seg = pts.slice(j0, j0 + 12).reverse(); lines.push({ p: seg, w: Math.min(11, 0.34 * Math.pow(acc[path[Math.min(path.length - 1, j0 + 5)]], 0.36)), at: (pts.length - j0) * G }); }
     }
     lines.forEach(function (l) { var xs = l.p.map(function (p) { return p[0]; }), ys = l.p.map(function (p) { return p[1]; }); l.b = [Math.min.apply(0, xs) - 12, Math.min.apply(0, ys) - 12, Math.max.apply(0, xs) + 12, Math.max.apply(0, ys) + 12]; });
     rough = down = order = null; tiles = {}; ready = true;
@@ -97,15 +97,15 @@
           if (broken) st += 0.42; st = st % 2; if (st > 1) st = 2 - st; while (st > SHARE[k]) k++; col = ROCK[k]; ink = sign(k, Math.floor(tx * T + i / r) + 4096, Math.floor(ty * T + j / r));
           var mix = k < 5 ? clamp(0.5 - (SHARE[k] - st) / wide1) : 0, o2 = k < 5 ? ROCK[k + 1] : col; if (k && !mix) { mix = clamp(0.5 - (st - SHARE[k - 1]) / wide1); o2 = ROCK[k - 1]; }   // smooth edges between two units
           R = col[0] + (o2[0] - col[0]) * mix; Gr = col[1] + (o2[1] - col[1]) * mix; B = col[2] + (o2[2] - col[2]) * mix;
-          var fl = clamp(1.1 * r + 0.5 - near) * 0.75, pw = clamp(0.5 + pl / s); R += (70 - R) * fl; Gr += (60 - Gr) * fl; B += (70 - B) * fl; R += (PLAIN[0] - R) * pw; Gr += (PLAIN[1] - Gr) * pw; B += (PLAIN[2] - B) * pw; ink *= 1 - pw;
-          var light = 1 + Math.max(-0.2, Math.min(0.16, (gx + gy) / G * 0.055)) - 0.15 * ink; R *= light; Gr *= light; B *= light;
+          var fl = clamp(1.1 * r + 0.5 - near) * 0.35, pw = clamp(0.5 + pl / s); R += (70 - R) * fl; Gr += (60 - Gr) * fl; B += (70 - B) * fl; R += (PLAIN[0] - R) * pw; Gr += (PLAIN[1] - Gr) * pw; B += (PLAIN[2] - B) * pw; ink *= 1 - pw;
+          var light = 1 + Math.max(-0.2, Math.min(0.16, (gx + gy) / G * 0.055)) - 0.05 * ink; R *= light; Gr *= light; B *= light;
           var f = h / STEP, off = Math.abs(f - Math.round(f)) * STEP / Math.max(slope, 0.02), thick = Math.round(f) % 5 === 0 ? 0.95 * r : 0.5 * r, line = clamp(thick + 0.5 - off) * (slope > 0.12 ? 1 : slope / 0.12) * (Math.round(f) % 5 === 0 ? 0.62 : 0.42);   // contour lines
           if (h < 3) line = Math.max(line, 0.5); R += (112 - R) * line; Gr += (78 - Gr) * line; B += (52 - B) * line;
         }
         d[o] = R; d[o + 1] = Gr; d[o + 2] = B; d[o + 3] = 255;
       }
     }
-    x.putImageData(img, 0, 0); x.setTransform(r, 0, 0, r, -tx * T * r, -ty * T * r); x.lineCap = x.lineJoin = "round"; x.strokeStyle = "rgb(58,128,184)";
+    x.putImageData(img, 0, 0); x.setTransform(r, 0, 0, r, -tx * T * r, -ty * T * r); x.lineCap = x.lineJoin = "round"; x.strokeStyle = "rgb(92,142,180)";
     lines.forEach(function (l) { if (l.b[0] < (tx + 1) * T && l.b[2] > tx * T && l.b[1] < (ty + 1) * T && l.b[3] > ty * T) { x.lineWidth = l.w; x.beginPath(); trace(x, l, true); x.stroke(); } });
     return e;
   }
@@ -113,22 +113,21 @@
   /* ---------- 4. The spot that follows the pointer ---------- */
 
   var C = 12, mw = 0, mh = 0, mask, img, px = -1, py = -1, sx = -1, sy = -1, inside = false, power = 0, busy = false, last = 0, RAD = 190;
-  function fit() { c.width = Math.round(innerWidth * r); c.height = Math.round(innerHeight * r); mw = Math.ceil(innerWidth / C) + 1; mh = Math.ceil(innerHeight / C) + 1; mask = new Float32Array(mw * mh); shade.width = mw; shade.height = mh; img = sg.createImageData(mw, mh); RAD = Math.max(170, Math.min(270, innerWidth * 0.15)); }
+  function fit() { c.width = Math.round(innerWidth * r); c.height = Math.round(innerHeight * r); mw = Math.ceil(innerWidth / C) + 1; mh = Math.ceil(innerHeight / C) + 1; mask = new Float32Array(mw * mh); shade.width = mw; shade.height = mh; img = sg.createImageData(mw, mh); RAD = Math.max(240, Math.min(420, innerWidth * 0.24)); }
   function frame(ms) {
     var dt = Math.min(0.05, (ms - last) / 1000 || 0.016), room = Math.max(1, root.scrollHeight - innerHeight), off = clamp(window.scrollY / room) * (tall - innerHeight), x, y, i, live = false; last = ms;
     power += ((inside ? 1 : 0) - power) * (calm ? 1 : 1 - Math.exp(-dt * (inside ? 7 : 4))); if (sx < 0) { sx = px; sy = py; } var k = calm ? 1 : 1 - Math.exp(-dt * 13); sx += (px - sx) * k; sy += (py - sy) * k;
-    var keep = calm ? 0 : Math.exp(-dt * 1.5), drop = calm ? 1 : dt * 0.1, box = [mw, mh, -1, -1], d = img.data, grow = RAD * (0.6 + 0.4 * power);
+    var keep = calm ? 0 : Math.exp(-dt * 3), drop = calm ? 1 : dt * 0.05, box = [mw, mh, -1, -1], d = img.data;
     for (y = 0, i = 0; y < mh; y++) for (x = 0; x < mw; x++, i++) {
-      var dx = x * C - sx, dy = y * C - sy, e = 0, m = mask[i]; if (power > 0.01 && Math.abs(dx) < RAD * 1.3 && Math.abs(dy) < RAD * 1.3) { e = clamp((1.16 - Math.sqrt(dx * dx + dy * dy) / grow + 0.16 * (noise(x / 5.3, (y * C + off) / C / 5.3) - 0.5)) / 0.78); e = e * e * e * (e * (6 * e - 15) + 10) * power; }
+      var dx = x * C - sx, dy = y * C - sy, e = 0, m = mask[i]; if (power > 0.01 && Math.abs(dx) < RAD && Math.abs(dy) < RAD) { var q = Math.sqrt(dx * dx + dy * dy) / RAD; if (q < 1) { q = 1 - q; e = (0.035 + 0.2 * Math.pow(q, 3.2)) * Math.min(1, q * 5) * power; } }
       m = Math.max(e, m * keep - drop); if (m < 0.004) m = 0; mask[i] = m; d[i * 4 + 3] = m * 255; if (m) { live = true; if (x < box[0]) box[0] = x; if (x > box[2]) box[2] = x; if (y < box[1]) box[1] = y; if (y > box[3]) box[3] = y; }
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, c.width, c.height);
     if (live) {
       var X0 = (box[0] - 1) * C, X1 = (box[2] + 1) * C, Y0 = (box[1] - 1) * C + off, Y1 = (box[3] + 1) * C + off, made = 0, tx, ty; g.setTransform(r, 0, 0, r, 0, Math.round(-off * r));
       for (ty = Math.max(0, Math.floor(Y0 / T)); ty <= Math.floor(Y1 / T) && ty * T < tall; ty++) for (tx = Math.max(0, Math.floor(X0 / T)); tx <= Math.floor(X1 / T) && tx * T < wide; tx++) { var key = tx + "," + ty, p = tiles[key]; if (!p && made < 2) { p = tiles[key] = tile(tx, ty); p.t0 = ms; made++; } if (p) { g.globalAlpha = calm ? 1 : clamp((ms - p.t0) / 180 + 0.1); g.drawImage(p, tx * T, ty * T, T, T); } }
-      g.globalAlpha = 1; g.lineCap = "round"; g.strokeStyle = "rgba(255,255,255,0.8)";
-      if (!calm) lines.forEach(function (l) { if (l.w > 1.6 && l.b[0] < X1 && l.b[2] > X0 && l.b[1] < Y1 && l.b[3] > Y0) { g.lineWidth = l.w * 0.34; g.setLineDash([6 + l.w, 22 + l.w * 2]); g.lineDashOffset = -((ms / 1000 * (26 + l.w * 3)) % ((28 + l.w * 3) * 400)); g.beginPath(); trace(g, l, false); g.stroke(); } });   // water on its way
-      g.setLineDash([]); sg.putImageData(img, 0, 0); g.setTransform(r, 0, 0, r, 0, 0); g.globalCompositeOperation = "destination-in"; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(shade, -C / 2, -C / 2, mw * C, mh * C);
+      g.globalAlpha = 1;
+      sg.putImageData(img, 0, 0); g.setTransform(r, 0, 0, r, 0, 0); g.globalCompositeOperation = "destination-in"; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(shade, -C / 2, -C / 2, mw * C, mh * C);
       if (made) live = true;
     }
     if (live && (!calm || made || Math.abs(power - (inside ? 1 : 0)) > 0.01)) requestAnimationFrame(frame); else if (inside && !calm) requestAnimationFrame(frame); else busy = false;
