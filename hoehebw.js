@@ -75,7 +75,7 @@
     el("rect", { x: -100, y: -100, width: 2120, height: 1200, fill: "#f5f8f3" }, back);
     o.browser = part(); el("rect", { x: 60, y: 110, width: 540, height: 660, rx: 12, class: "a-box", stroke: "#1c7c7d" }, o.browser); ["#e8685f", "#f0bd45", "#6cc067"].forEach(function (c, i) { el("circle", { cx: 92 + i * 26, cy: 148, r: 8, fill: c }, o.browser); }); el("text", { x: 180, y: 158, class: "a-head" }, o.browser, L("Browser, JavaScript", "Browser, JavaScript"));
     o.shot = part(); pic("state", o.shot); o.shot2 = part(); pic("years", o.shot2);
-    [[L("map and drawing", "Karte und Zeichnen"), "Leaflet"], [L("tiles inside an area", "Kacheln im Gebiet"), "Turf.js"], [L("coordinate systems", "Koordinatensysteme"), "proj4"], [L("timeline and filters", "Zeitleiste und Filter"), ""], [L("German and English", "Deutsch und Englisch"), ""]].forEach(function (m, i) { var g = part(); chip(g, 84, 462 + i * 58, 492, m[0], m[1]); o.mods.push(g); });
+    [[L("map and drawing", "Karte und Zeichnen"), "Leaflet"], [L("tiles inside an area", "Kacheln im Gebiet"), "Turf.js"], [L("coordinate systems", "Koordinatensysteme"), "proj4"], [L("timeline and filters", "Zeitleiste und Filter"), ""], [L("German, English, Turkish, French", "Deutsch, Englisch, Türkisch, Französisch", "Almanca, İngilizce, Türkçe, Fransızca"), ""]].forEach(function (m, i) { var g = part(); chip(g, 84, 462 + i * 58, 492, m[0], m[1]); o.mods.push(g); });
     o.node = part(); el("rect", { x: 770, y: 250, width: 380, height: 420, rx: 12, class: "a-box", stroke: "#3f8a3c" }, o.node); el("text", { x: 960, y: 306, class: "a-head a-mid" }, o.node, L("Server, Node.js", "Server, Node.js")); [L("answers requests", "beantwortet Anfragen"), L("starts and stops jobs", "startet und stoppt Aufträge")].forEach(function (x, i) { chip(o.node, 794, 548 + i * 56, 332, x); });
     o.gear = part(); el("path", { d: (function () { var d = ""; for (var i = 0; i < 48; i++) { var a = i / 48 * 6.2832, r = i % 6 < 3 ? 78 : 60; d += (i ? "L" : "M") + (960 + Math.cos(a) * r).toFixed(1) + " " + (440 + Math.sin(a) * r).toFixed(1); } return d + "ZM990 440a30 30 0 1 0 -60 0a30 30 0 1 0 60 0Z"; })(), class: "a-gear" }, o.gear);
     o.db = part(); el("path", { d: "M1320 170C1320 120 1860 120 1860 170V730C1860 780 1320 780 1320 730Z", class: "a-box", stroke: "#2a5f97" }, o.db); el("path", { d: "M1320 170C1320 220 1860 220 1860 170", class: "a-rim" }, o.db); el("text", { x: 1590, y: 182, class: "a-head a-mid" }, o.db, "PostgreSQL + PostGIS");
@@ -278,7 +278,7 @@
   }
 
   function toggle() { reading = false; held = playing; playing ? pause() : play(); }
-  ui = window.player(box, steps, { toggle: toggle, jump: function (i, u) { held = reading = false; go(i); if (!calm.matches) t = u * steps[i].d; render(); play(); }, read: function (on) { if (on && playing) { reading = true; pause(); } else if (!on && reading) { reading = false; play(); } } });
+  ui = window.player(box, steps, { toggle: toggle, now: function () { return t; }, len: function (i) { return steps[i].d; }, move: function (i, v) { go(i); if (!calm.matches) t = v; render(); }, jump: function (i, u) { held = reading = false; go(i); if (!calm.matches) t = u * steps[i].d; render(); play(); }, read: function (on) { if (on && playing) { reading = true; pause(); } else if (!on && reading) { reading = false; play(); } } });
   stage.insertBefore(svg, stage.firstChild); ui.bar.insertBefore(strip, ui.bar.firstChild);
 
   /* ---------- Start ---------- */
