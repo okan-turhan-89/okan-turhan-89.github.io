@@ -45,7 +45,7 @@
     var full = document.fullscreenElement || document.webkitFullscreenElement, win = document.querySelector("dialog[open]"), best = null;
     PLAYERS = PLAYERS.filter(function (p) { return p.box.isConnected; });
     PLAYERS.forEach(function (p) { if (full ? p.stage === full : p.box.classList.contains("wide-open")) best = p; }); var big = !!best;
-    if (!best && !full) PLAYERS.forEach(function (p) { if ((win ? win.contains(p.box) : true) && p.seen > 0.2 && (!best || p.seen > best.seen)) best = p; });
+    if (!best && !full) PLAYERS.forEach(function (p) { if ((win ? win.contains(p.box) : !p.box.closest(".under")) && p.seen > 0.2 && (!best || p.seen > best.seen)) best = p; });
     if (!best) return; if (ev.key === " ") { if (big && !(ev.target.closest && ev.target.closest("button"))) { ev.preventDefault(); best.stage.click(); } return; }
     ev.preventDefault(); best.key(ev);
   });

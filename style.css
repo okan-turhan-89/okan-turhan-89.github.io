@@ -488,14 +488,20 @@ h1.long { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); max-width: 22em; }
 /* A second part of the same project */
 .twin { margin-top: 3.2rem; }
 .twin h3 { font-size: 1.55rem; color: var(--navy); margin: 0; }
-/* Sections as layers of the ground: the next section rises with a terrain profile as its upper edge */
+/* Sections as a stack of sheets: each one rests at its end (the margin) before the next one rises over it */
 .sheets { overflow-x: clip; position: relative; z-index: 0; }
-.ply { position: relative; }
-.cover { position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; background: var(--paper); --a: #d3e5f2; --b: #a3cae4; --c: #5f9fce; }
-.cover.c1 { --a: #efdde8; --b: #d9aec8; --c: #ab6390; } .cover.c2 { --a: #dcecdf; --b: #aed3b7; --c: #64a97b; } .cover.c3 { --a: #dbe2ee; --b: #aab8d1; --c: #6479a3; }
-.cover svg { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(3.6rem, 8.2vw, 8.5rem); overflow: visible; }
-.cover g path { fill: var(--a); stroke: none; } .cover g:nth-child(2) path { fill: var(--b); } .cover g:nth-child(3) path { fill: var(--c); } .cover g:nth-child(4) path { fill: var(--paper); }
-.cover g path + path { fill: none !important; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.stacked > .sheet { position: sticky; top: min(0px, 100vh - var(--h, 100vh)); min-height: 100vh; margin-top: 0; }
+.stacked > .sheet + .sheet { margin-top: 45vh; }
+.stacked > .site-foot.sheet { min-height: 100vh; }
+.stacked > .long { padding-bottom: 9vh; }
+.stacked > .moving { background: #fff; }
+.stacked > .field { overflow: clip; }
+.depth, .shade, .lip { position: fixed; inset: 0 0 auto; height: 100vh; pointer-events: none; visibility: hidden; }
+.depth { background: #17253d; } .shade { background: #0f1b2e; }
+.lip { height: 98px; background: linear-gradient(transparent, rgba(8, 16, 30, 0.34) 72%); }
+.turning > .depth, .turning > .shade, .turning > .lip { visibility: visible; }
+.sheets:has(.wide-open) { z-index: 50; } .ply:has(.wide-open) { z-index: 999 !important; }
+@media (max-width: 48rem) { .stacked > .sheet + .sheet { margin-top: 30vh; } .stacked > .sheet { padding-bottom: 5.5rem; } .stacked > .field { padding-bottom: 0; } }
 /* 3D picture of a project window */
 .hill { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 20%, #34506a, #0f1b28 75%); }
 .hill canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
