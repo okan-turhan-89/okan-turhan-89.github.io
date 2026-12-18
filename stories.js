@@ -63,6 +63,7 @@
       return b;
     });
     [bar, info, big].forEach(function (e) { ["click", "dblclick"].forEach(function (k) { e.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); });
+    var cap = make("div", "caption", box), capT = make("strong", "", cap), capP = make("p", "", cap); cap.setAttribute("aria-hidden", "true");                 // on phones the explanation stands readable below the picture
     var keys = make("small", "keys", note), badge = make("span", "jumped", stage); badge.setAttribute("aria-hidden", "true"); keys.textContent = L("Keys: left and right arrow move 5 seconds, with Shift to the previous or next chapter. A double click opens and closes the full screen.", "Tasten: Pfeil links und rechts springen 5 Sekunden, mit Umschalttaste zum vorherigen oder nächsten Kapitel. Ein Doppelklick öffnet und schließt das Vollbild.", "Klavye: sol ve sağ ok 5 saniye atlar, Shift ile önceki veya sonraki bölüme geçilir. Çift tıklama tam ekranı açar ve kapatır.");
     play.addEventListener("click", act.toggle); stage.addEventListener("click", act.toggle);
     stage.addEventListener("pointerdown", function (ev) { if (ev.pointerType === "mouse") return; stage.classList.add("touched"); clearTimeout(timer); timer = setTimeout(function () { stage.classList.remove("touched"); }, 3200); });
@@ -77,7 +78,7 @@
     } };
     PLAYERS.push(self);
     var o = { at: 0, stage: stage, bar: bar,
-      step: function (i) { o.at = i; name.textContent = title.textContent = steps[i].title; say.textContent = steps[i].text; buttons.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.style.setProperty("--done", j < i ? 1 : 0); }); },
+      step: function (i) { o.at = i; name.textContent = title.textContent = steps[i].title; say.textContent = steps[i].text; capT.textContent = steps[i].title; capP.textContent = steps[i].text; buttons.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.style.setProperty("--done", j < i ? 1 : 0); }); },
       progress: function (u) { buttons[o.at].style.setProperty("--done", u.toFixed(3)); },
       state: function (on, rest) { play.setAttribute("aria-label", on ? L("Pause", "Pause") : L("Play", "Abspielen")); play.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.400 5H17v14h-3.600z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.800v14.400L19.500 12z"/></svg>'; stage.classList.toggle("paused", !on && (rest || calm)); },
       // Runs only while the picture is on the screen and not covered by the next layer of the page
